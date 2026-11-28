@@ -1,0 +1,8 @@
+# the versions the program was tested with
+faster-whisper==1.2.1
+pyannote.audio==4.0.7
+torch==2.14.0
+huggingface_hub==1.33.0
+PySide6-Essentials==6.12.0
+python-docx==1.2.0
+openpyxl==3.1.5

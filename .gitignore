@@ -1,0 +1,24 @@
+# Never commit recordings, transcripts or model files
+.venv/
+__pycache__/
+*.pyc
+*.m4a
+*.mp3
+*.wav
+*.ogg
+*.opus
+*.docx
+transcript*.json
+*.xlsx
+*.aac
+*.flac
+*.amr
+*.3gp
+pass_*.json
+diarization.json
+run_log.json
+output/
+dist/
+
+# Real recordings and their transcripts used for testing - private, never committed
+testing/

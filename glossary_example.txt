@@ -1,0 +1,5 @@
+# Names, places and terms that appear in the calls. One term per line.
+# Different spellings of the same term go on one line, separated by |
+# Every match is flagged for verification in the Word report.
+ג'יין דו | Джейн Доу | Jane Doe
+ג'ון דו | Джон Доу | John Doe
