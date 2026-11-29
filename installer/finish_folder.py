@@ -6,13 +6,16 @@ Usage (with the build environment, which has pefile): python finish_folder.py <b
 import hashlib
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
-import pefile
+# Parts under the GNU GPL: the program is published under MIT and must not contain them.
+GPL_FILES = re.compile(r"(x264|x265|xvid)|^av\.libs$", re.IGNORECASE)
+GPL_FLAGS = ("--enable-gpl", "--enable-nonfree", "--enable-libx264", "--enable-libx265", "--enable-libxvid")
 
 # Folders whose own package code loads these libraries: a second identical copy at the top is not needed.
-OWNERS = ("torch/lib", "ctranslate2", "av.libs", "numpy.libs", "scipy.libs", "scikit_learn.libs", "sklearn/.libs")
+OWNERS = ("torch/lib", "ctranslate2", "numpy.libs", "scipy.libs", "scikit_learn.libs", "sklearn/.libs")
 # Present in System32 on a developer PC, but not part of a clean Windows.
 NOT_WINDOWS = re.compile(r"^(msvcp|vcruntime|vcomp|concrt|vccorlib|mfc|msvcr1|libomp|libiomp|cuda|cudart|nv|"
                          r"python|ffmpeg|avcodec|avformat|avutil|swresample|swscale|libssl|libcrypto|tbb|mkl_)")
@@ -52,7 +55,29 @@ def remove_duplicates(internal: Path) -> int:
     return saved
 
 
+def gpl_files(app: Path) -> list[str]:
+    return sorted(str(p.relative_to(app)) for p in app.rglob("*") if GPL_FILES.search(p.name))
+
+
+def ffmpeg_config_problems(version_text: str) -> list[str]:
+    """version_text is the output of "ffmpeg -version" of the bundled audio reader."""
+    words = [w for line in version_text.splitlines() if line.startswith("configuration:") for w in line.split()]
+    if not words:
+        return ["ffmpeg -version shows no configuration"]
+    return [f"the bundled FFmpeg is built with {flag}" for flag in GPL_FLAGS if flag in words]
+
+
+def check_audio_reader(app: Path) -> list[str]:
+    exe = app / "_internal" / "ffmpeg" / "ffmpeg.exe"
+    if not exe.is_file():
+        return ["the audio reader _internal\\ffmpeg\\ffmpeg.exe is missing"]
+    done = subprocess.run([str(exe), "-version"], capture_output=True, text=True, errors="replace")
+    return ffmpeg_config_problems(done.stdout)
+
+
 def missing_imports(app: Path) -> dict[str, set[str]]:
+    import pefile  # only the build environment has it
+
     files = [p for p in app.rglob("*") if p.suffix.lower() in BINARY]
     bundled = {p.name.lower() for p in files}
     system = Path(os.environ["SystemRoot"]) / "System32"
@@ -84,7 +109,10 @@ def main(app: str) -> int:
     absent = [name for name in RUNTIME if not (folder / "_internal" / name).is_file()]
     for name in absent:
         print(f"      MISSING at the top of _internal: {name}")
-    return 1 if missing or absent else 0
+    problems = check_audio_reader(folder) + [f"part under the GPL: {name}" for name in gpl_files(folder)]
+    for problem in problems:
+        print(f"      REFUSED: {problem}")
+    return 1 if missing or absent or problems else 0
 
 
 if __name__ == "__main__":

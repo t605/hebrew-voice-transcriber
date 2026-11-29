@@ -25,12 +25,13 @@ from .merge import (add_inaudible, assign_speakers, build_turns, fill_from_backu
 from .compare import disagreements
 from .flags import build_flags
 from .model import Transcript
+from .audio import decode, reader_name
 from .util import (call_time_from_filename, free_path, looks_like_playlist, safe_folder_name, script_of,
                    sha256_file)
 
 
 def _versions() -> dict:
-    out = {"tool": __version__, "python": platform.python_version()}
+    out = {"tool": __version__, "python": platform.python_version(), "audio reader": reader_name()}
     for pkg in ("faster-whisper", "ctranslate2", "pyannote.audio", "torch", "python-docx"):
         try:
             out[pkg] = metadata.version(pkg)
@@ -143,7 +144,6 @@ def export_hostility(transcript: Transcript, folder: Path, lexicon_path: str | N
 
 
 def process_file(src: str | Path, settings: Settings, control: RunControl) -> Path:
-    from faster_whisper.audio import decode_audio
     from . import asr, diarize
 
     src = Path(src)
@@ -166,7 +166,7 @@ def process_file(src: str | Path, settings: Settings, control: RunControl) -> Pa
     }
     _write_json(out / "run_log.json", {**meta, "status": "running"})
 
-    audio = decode_audio(str(src), sampling_rate=SAMPLE_RATE)  # decoded copy in memory; original untouched
+    audio = decode(src, SAMPLE_RATE)  # decoded copy in memory; original untouched
     meta["duration_s"] = round(len(audio) / SAMPLE_RATE, 2)
     regions = asr.speech_regions(audio)
 

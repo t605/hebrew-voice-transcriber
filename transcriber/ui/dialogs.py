@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QDialogButtonBo
 from ..config import DIARIZATION_MODEL
 from ..util import fmt_ts
 from . import theme
-from .logic import isolate
+from .logic import SHARING_NOTE, isolate
 from .widgets import Card, ComboBox, label
 
 HEBREW = re.compile("[\u0590-\u05ff]")
@@ -66,6 +66,10 @@ class TokenDialog(_Dialog):
         steps.setWordWrap(True)
         steps.setTextInteractionFlags(SELECTABLE)  # the address can be selected and copied
         layout.addWidget(steps)
+        note = label(SHARING_NOTE, "notice")
+        note.setWordWrap(True)
+        note.setTextInteractionFlags(SELECTABLE)
+        layout.addWidget(note)
         if saved_login:
             saved = label("A Hugging Face login is already saved on this PC. Leave the box empty "
                           "and press OK to use it, or type a new token to use that instead.")
@@ -102,8 +106,9 @@ class SpeakerDialog(_Dialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(12)
-        layout.addWidget(label("Listen to the recording at these timestamps, then choose a name for each "
-                               "speaker.\nThe document will state that the names were assigned manually.\n"
+        layout.addWidget(label("Listen to the recording at these timestamps, then type a name for each speaker "
+                               "(or choose one from the list).\n"
+                               "The document will state that the names were assigned manually.\n"
                                "A new Word file is written. Typed corrections in an earlier Word file are "
                                "not copied into it."))
         self.wants_another = False

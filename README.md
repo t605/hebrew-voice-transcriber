@@ -1,52 +1,206 @@
 # Hebrew Voice Transcriber
 
-A Windows program that turns **Hebrew voice recordings** (WhatsApp voice messages, recorded phone calls) into a
-**Word document made for checking**: timestamps, speakers, and highlighted "listen here" marks on many places
-where a transcription mistake could change the meaning. Text without a mark can be wrong too.
-It runs on your own computer: the audio is not sent anywhere.
+A Windows program that turns Hebrew voice recordings into a Word document made for checking.
 
-> Built with Claude Code: the rules and decisions are the owner's, the program code was written with Claude Code.
+**The result is a machine-generated working transcript, not a certified one. Check it against the audio.
+Text without a mark can be wrong too.**
+
+## Install: three steps
+
+You need a Windows 10 or 11 computer (64-bit), internet, and about 6 GB of free disk space. You do not need Python.
+Take your time: read one step, do it, then read the next one.
+
+### Step 1: Download one file
+
+1. Open the [**Releases** page](../../releases) of this repository.
+2. Under the newest version, find the list called **Assets**. If you see no files, click the word **Assets**.
+3. Click **`HebrewVoiceTranscriber-Setup.exe`** (about 270 MB). This is the **only file you need**.
+4. Wait until the download is finished. The file is normally in your **Downloads** folder: hold the Windows key,
+   press **E**, then click **Downloads** on the left.
+
+**Do not download** the other files:
+
+| File in the list | What it is |
+|---|---|
+| `ffmpeg-source-8dca1586f4.tar.gz` | Source code of the audio reader, published because its licence requires it |
+| `Source code (zip)` | Added by GitHub to every release |
+| `Source code (tar.gz)` | Added by GitHub to every release |
+
+### Step 2: Double-click it
+
+1. **Double-click** the file (press the left mouse button twice, quickly). Windows may hide the `.exe` ending.
+2. Windows may show a box **"Windows protected your PC"**, because the file is not code-signed. Do the next actions
+   **only for a file you downloaded from this repository's Releases page**:
+   1. Click **More info**.
+   2. Check the file name: `HebrewVoiceTranscriber-Setup.exe`.
+   3. Click **Run anyway**.
+3. In the Setup window, click **Next**.
+4. Click **Install**. Wait.
+5. Click **Finish**. The program opens.
+
+If something is different:
+
+- **There is no "Run anyway" button.** Some Windows 11 computers block unknown programs (Smart App Control).
+  Stop and ask a person who knows computers well.
+- **Windows asks to allow changes to your device.** The Setup needs no administrator rights, so answer **No** and
+  ask for help.
+
+Python and everything else is inside the Setup. There is nothing else to install.
+
+### Step 3: Download the models once, then transcribe
+
+1. Start **Hebrew Voice Transcriber** (the icon on the desktop, or the Start menu). The top right says **Ready**.
+2. Look at **Speakers in recording**. On a new installation it says **1**. (If you used an earlier version, your saved
+   setting is kept.)
+3. Click **Download Models**. Do this once. It downloads about 5 GB from huggingface.co, so you need internet.
+4. Wait for **Download finished**. The progress bar does not move during a download. This is normal.
+5. Click **File...** (or **Folder...**) and choose your recording.
+6. Click **Start Transcription**.
+7. Wait for **Finished**. A one-minute voice message takes about 4 minutes on the test PC.
+8. Click the **Output Files** tab and double-click the file ending in **`.docx`**. You need Word or another program
+   that opens `.docx` files.
+
+With one speaker you need **no account and no token**.
+
+> [!IMPORTANT]
+> **Phone call, or any recording with two or more people?** Before you press **Start Transcription**, change
+> **Speakers in recording** from **1** to the number of people. With 1, all text is labelled as one speaker.
+>
+> - Choosing the recording type **Phone call (accurate, slow)** does **not** change the speakers number.
+> - The **Phone call** type needs one more download (about 3 GB): select it, then click **Download Models** again.
+
+### Optional: only for two or more speakers
+
+Skip this if one person speaks in your recordings: with 1 speaker you need no account. For 2 or more speakers (or
+**Auto**) you do steps a to d below **once**.
+
+**What is Hugging Face?** A website (<https://huggingface.co>) where people publish "models", large files that programs
+use. One model that this program needs, the speaker-separation model, may be downloaded only after you accept its
+authors' terms. **Your recordings are not sent to Hugging Face.** The account and the token are only for downloading
+that one model.
+
+| You need | You do not need |
+|---|---|
+| An e-mail address whose messages you can open and read | A paid plan (for example Pro or Team) or any payment |
+| A web browser (for example Chrome or Edge) and the internet | To install anything else, or to download anything from the website yourself |
+| | To know anything about programming |
+
+First, in the program, set **Speakers in recording** to 2, 3, 4 or **Auto**. Do steps a, b and c in your web browser
+**before** you click **Download Models**. A website can change how it looks; look for the words below.
+
+#### a. Create a free account
+
+1. Open <https://huggingface.co/join>. You see the boxes **Email Address** and **Password**, and a button **Next**.
+2. Type your e-mail address. Make up a new password for this website and keep a note of it. Click **Next**.
+
+- If the website asks for more (for example a user name, your name, or agreement to its terms), fill it in and
+  continue. Your user name will later be shared with the authors of the model (see b).
+- If the website sends you an e-mail to confirm your address, open it and click the link in it.
+- If you expect that e-mail and cannot find it, wait a few minutes and look in the **Spam** (junk) folder too.
+- If you already have an account, do not make a second one. Sign in.
+
+#### b. Accept the terms of the model
+
+> [!IMPORTANT]
+> **Read this before you press the button:** your user name and your e-mail address are shared with the authors of the
+> model. They may occasionally e-mail you news about their models and services. If you do not want this, do not press
+> the button. You can still use the program for recordings with one speaker.
+
+1. Stay signed in. Open <https://huggingface.co/pyannote/speaker-diarization-community-1>. You see a short form.
+2. **Company/university:** type your company or school. If you have none, type `Private`.
+3. **Use case:** click the list and choose **Other** (the last item).
+4. Press the button under the form that starts with **Agree**. (The program's windows call it **Agree and access
+   repository**. On the website the words may differ, for example **Agree and send request to access repo**.)
+5. Access is given automatically. No person has to approve it.
+
+- If you see "You need to agree to share your Hugging Face information to access this model" with the links
+  **Log in** and **Sign Up**, you are not signed in. Click **Log in**, sign in, and open the address again.
+- **Ignore the instructions for programmers** on the same page (words such as `pip install`, and lines of code). Do
+  not download anything there.
+
+#### c. Create a token
+
+A **token** is a long secret code that starts with `hf_`. It lets the program download the model with your account.
+Treat it like a password.
+
+1. Stay signed in. Open <https://huggingface.co/settings/tokens>.
+2. Click **Create new token** (it may be called **New token**).
+3. Choose the type **Read**. Not **Fine-grained** (it needs extra settings) and not **Write** (it gives more rights than
+   are needed).
+4. Give the token any name, for example `transcriber`. Then press the button that creates it.
+5. **Copy it at once:** select the whole code and press **Ctrl** and **C** together (or click a copy button, if you
+   see one). Expect that it is shown only once. Copy nothing else until you have pasted it in step d.
+
+**Send the token to nobody**, not even to a helper. Paste it only into this program. If you lose it, delete it on the
+same page and create a new one.
+
+#### d. Paste the token into the program
+
+1. Check that **Speakers in recording** shows 2, 3, 4 or **Auto** (and, if wanted, that **Recording type** shows
+   **Phone call (accurate, slow)**).
+2. Click **Download Models**. A window **Hugging Face token** opens, with short instructions.
+3. Click in the box **Paste the token here** and press **Ctrl** and **V** together. You see dots instead of letters.
+   This is normal.
+4. Click **OK**. The top right says **Downloading models**. The speaker model is small (tens of MB). Other models that
+   are still missing are downloaded too; the one for **Phone call** is about 3 GB.
+5. Wait for **Download finished**.
+
+#### If you see something else
+
+| What you see | What to do |
+|---|---|
+| No **Hugging Face token** window opens | Check **Speakers in recording**. If it shows 1, choose the number of people and click **Download Models** again. If it does not show 1, the speaker model is already on this computer: wait for the download to finish. |
+| "All required models are already installed." | Nothing is wrong. Click **OK**. |
+| The window says that a Hugging Face login is already saved on this PC | Leave the box empty and click **OK** to use it, or paste your new token. |
+| "The speaker model was NOT downloaded." | You clicked **Cancel**, or **OK** with an empty box and no saved login. When no download is running, click **Download Models** again and paste a token. |
+| A window **Terms not accepted yet**, or "Access to ... is not granted yet" in the Activity Log | Click **Yes** to open the page (or open the address in b). Do b, signed in to the same account that made the token. Wait for **Download failed** at the top right (the button is greyed out until then). Click **Download Models** and paste the token again. If you had already done b, create a new token of the type **Read**. |
+| "Hugging Face did not accept the token" | Wait until the download has ended. Copy the whole token again (it starts with `hf_`), or create a new one. Click **Download Models** and paste it. The line can appear once for each model. If you had left the box empty to use a saved login, paste a token this time. |
+| **Download failed**, "Download failed for ...", or "... is incomplete; please try again" | Check the internet connection and the free disk space. Click **Download Models** again. If the token window opens, paste the token again. |
+| **Models missing** when you click **Start Transcription** | Click **OK**, then click **Download Models** (step d). |
+
+#### Afterwards
+
+- The program does not save the token. After **Download finished** you may delete the token on
+  <https://huggingface.co/settings/tokens>.
+- You do not repeat steps a to d. The model stays on this computer, unless the downloaded model files are deleted.
+  Another computer, or another Windows user, needs its own download.
+- For your next recording with one voice, set **Speakers in recording** back to **1**.
+
+**The full guide, with every click explained, is [`README.txt`](README.txt).** It is also installed with the program:
+click **Help** in the program, or find **Hebrew Voice Transcriber - Read me** in the Start menu. Speaker separation is
+in section 5; problems are in section 15.
 
 ![The program window](docs/screenshot.png)
 
+> Built with Claude Code: the rules and decisions are the owner's, the program code was written with Claude Code.
+
 ## What it does
+
+The program turns **Hebrew voice recordings** (WhatsApp voice messages, recorded phone calls) into a **Word document
+made for checking**: timestamps, speakers, and highlighted "listen here" marks on many places where a transcription
+mistake could change the meaning. It runs on your own computer: the audio is not sent anywhere.
 
 - Transcribes `.m4a`, `.ogg`, `.opus`, `.mp3`, `.wav`, `.aac`, `.flac`, `.amr` and `.3gp` files, one file or a folder.
 - Never rewrites what the engine heard. Uncertainty is shown, not guessed away: sound-alike words (such as לא / לו),
   negations, numbers, dates, names, disagreements between two speech models, inaudible passages.
-- Separates speakers. Names are assigned by you after listening, never guessed from the voice.
+- Separates speakers when you set two or more. Names are assigned by you after listening, never guessed from the voice.
   Name the speakers before you type corrections: the Word file with names is a new file.
 - Writes a Word report in Hebrew with a verification table, and optionally a separate Excel file that marks hostile
   wording from an editable word list (interpretation only; the transcript is never changed).
 - Records the SHA-256 fingerprint of each recording before and after processing; originals are only read.
 - Never overwrites an existing Word file: your typed corrections stay where they are.
 
-**The result is a machine-generated working transcript, not a certified one. Check it against the audio.**
+## What your computer needs
 
-## Install (Windows 10 / 11, 64-bit)
-
-1. From the **Releases** page of this repository download the Setup program
-   (`HebrewVoiceTranscriber-Setup.exe`), if it is listed there. If only `HebrewVoiceTranscriber.zip` is listed,
-   unzip it into a folder of your own and double-click `Start.bat` (internet needed; see `README.txt`), then
-   continue at step 4.
-2. Double-click it. Windows may show "Windows protected your PC" because the file is not signed with a paid
-   certificate: click **More info**, then **Run anyway** (only if you downloaded it from this page).
-3. Click Next, then Install. Python and all libraries are inside; no administrator rights are needed.
-4. Speaker separation (2 or more speakers, the default) first needs a free Hugging Face account, your
-   acceptance of the speaker model's terms and a read token: `README.txt`, section 4, steps a to c.
-   Then, in the program, press **Download Models** (about 5 GB from huggingface.co). It downloads what the selected
-   recording type needs: after choosing **Phone call**, press it again (about 3 GB more).
-   Paste the token when asked; it is typed once.
-
-Disk space: about 0.9 GB for the program plus the models. 16 GB of RAM is recommended. A graphics card is not used.
-
-The zip's launcher installs Python and the packages on the first run (about 1.5 GB). The full step-by-step
-manual is `README.txt`, in the Setup and in the zip.
+- Windows 10 or 11, 64-bit. No administrator rights.
+- Disk space: about 1 GB for the program, plus the models (about 5 GB; about 3 GB more for the Phone call type).
+- 16 GB of RAM is recommended. A graphics card is not used.
 
 ## How fast
 
-Everything runs on the processor. On a PC with a Ryzen 7 5825U processor a one-minute voice message takes about 4 minutes; a phone
-call with speaker separation takes about 8 times its length. See `README.txt`, section 12.
+Everything runs on the processor. On a PC with a Ryzen 7 5825U processor a one-minute voice message takes about
+4 minutes; a phone call of the **Phone call** type with speaker separation takes about 8 times its length. See
+`README.txt`, section 13.
 
 ## What it cannot do / what was not tested
 
@@ -55,10 +209,12 @@ call with speaker separation takes about 8 times its length. See `README.txt`, s
 - No speech model can tell sound-alike words apart from sound alone; a person has to decide.
 - Speaker separation on a mono phone recording makes mistakes, especially with short answers and overlapping speech.
 - Accuracy on phone calls has not been measured.
-- Not tested on a freshly installed Windows PC, with a screen reader, or on a 60-minute recording. The files are not
-  code-signed.
+- Not tested on a freshly installed Windows PC, with a screen reader, or on a 60-minute recording. Downloading the
+  models on a freshly installed PC was not tested either. The files are not code-signed.
 
 ## For developers
+
+Running from the source files is for developers only. The installed program does not need any of this.
 
 Python 3.10 to 3.14; the window is PySide6 (`transcriber/ui/`).
 
@@ -69,9 +225,19 @@ python -m venv .venv
 .venv\Scripts\python app.py
 ```
 
-`setup\make_zip.ps1` builds the zip; `build_installer.ps1` builds the Setup program (needs Inno Setup 6).
+`Start.bat` does the setup for you: it finds Python (or offers to install it), installs the packages from the internet
+on the first run (about 1-2 GB) and starts the program.
+
+`setup\make_zip.ps1` builds a source zip; `build_installer.ps1` builds the Setup program (needs Inno Setup 6). See
+`README.txt`, section 20.
 
 ## Licence
 
 The program code is under the MIT licence (`LICENSE`). The libraries inside the Setup program and the speech models
 have their own licences; the Setup installs `THIRD-PARTY-NOTICES.txt` with the program.
+
+To read the sound of a recording, the installed program uses [FFmpeg](https://ffmpeg.org) as a separate program
+(`ffmpeg.exe` in `_internal\ffmpeg`), in the [BtbN](https://github.com/BtbN/FFmpeg-Builds) build under the GNU LGPL,
+without x264, x265 or other GPL parts. The exact build and its source are named in `THIRD-PARTY-NOTICES.txt` and in
+`installer/ffmpeg_bundle.py`. The source version contains no FFmpeg files: `Start.bat` installs the PyAV package from
+the Python package index on your PC.

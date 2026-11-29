@@ -12,7 +12,12 @@ from ..config import Settings
 
 APP_TITLE = "Hebrew Voice Transcriber"
 SUBTITLE = "Hebrew · local · evidence-safe"
-DEFAULT_NAMES = "Jane Doe, John Doe"
+# "Speaker names" started with these examples before; a saved copy of them was never typed by anyone
+OLD_EXAMPLE_NAMES = "Jane Doe, John Doe"
+# shown wherever the program asks the user to accept the speaker model's terms on Hugging Face
+SHARING_NOTE = ("Before you click 'Agree': your user name and e-mail address are shared with the model's "
+                "authors. They may e-mail you news about their models and services. If you do not want this, "
+                "do not click it.")
 APP_DIR = Path(os.environ.get("APPDATA", Path.home())) / "HebrewVoiceTranscriber"
 OLD_APP_DIR = Path(os.environ.get("APPDATA", Path.home())) / "CallTranscriber"  # name before 0.3.0
 PREFS = APP_DIR / "settings.json"
@@ -47,9 +52,9 @@ def _label_for(mapping: dict, value: str) -> str:
 class Prefs:
     output: str
     glossary: str = ""
-    names: str = DEFAULT_NAMES
+    names: str = ""
     mode: str = "two-pass"          # stored as codes, so label wording can change freely
-    speakers: str = "2"
+    speakers: str = "1"
     highlight: str = "legal"
     hostility: bool = True
 
@@ -77,6 +82,8 @@ def load_prefs(path: Path = PREFS, old: Path = OLD_APP_DIR / "settings.json") ->
         # an emptied "Speaker names" box stays empty; an empty output folder gets the default again
         if isinstance(data.get(key), str) and (data[key] or key == "names"):
             setattr(prefs, key, data[key])
+    if prefs.names == OLD_EXAMPLE_NAMES:
+        prefs.names = ""
     allowed = {"mode": MODES.values(), "speakers": SPEAKERS, "highlight": HIGHLIGHTS.values()}
     for key, values in allowed.items():
         if isinstance(data.get(key), str) and data[key] in values:
@@ -104,7 +111,7 @@ def clean_path(text: str) -> str:
 
 
 def make_settings(prefs: Prefs) -> Settings:
-    return Settings(mode=prefs.mode, num_speakers=SPEAKERS.get(prefs.speakers, 2),
+    return Settings(mode=prefs.mode, num_speakers=SPEAKERS.get(prefs.speakers, 1),
                     speaker_names=split_names(prefs.names), highlight=prefs.highlight,
                     glossary_path=clean_path(prefs.glossary) or None, hostility=prefs.hostility,
                     output_root=clean_path(prefs.output) or Settings().output_root)

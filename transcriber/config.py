@@ -38,7 +38,7 @@ class Settings:
     diarize: bool = True
     # Speakers in the recording, as told by the user: 1 = no speaker separation at all;
     # 2+ = exact count for the separation model; None = let the model decide ("Auto").
-    num_speakers: int | None = 2
+    num_speakers: int | None = 1
     # Names typed by the user. With exactly one speaker and one name, that name labels the text
     # (the user's statement, not a guess from the voice). Otherwise only offered in the naming dialog.
     speaker_names: list[str] = field(default_factory=list)

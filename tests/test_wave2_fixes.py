@@ -114,6 +114,11 @@ class DialogLayoutTests(unittest.TestCase):
         first = d.boxes["SPEAKER_00"]
         self.assertTrue(d.focusWidget() in (first, first.lineEdit()), d.focusWidget())
 
+    def test_with_no_names_typed_the_dialog_says_to_type_one(self):
+        d = dialogs.SpeakerDialog(None, sample_transcript(), [])
+        self.assertEqual(d.boxes["SPEAKER_00"].count(), 1)  # only the neutral label to choose
+        self.assertTrue(any("type a name for each speaker" in l.text() for l in d.findChildren(QLabel)))
+
     def test_hebrew_samples_are_laid_out_right_to_left_even_when_they_start_in_english(self):
         tr = sample_transcript()
         tr.turns[0].words[0].text = " Windows"
@@ -130,11 +135,33 @@ class DialogLayoutTests(unittest.TestCase):
         self.assertTrue(text[0].textInteractionFlags() & Qt.TextSelectableByMouse)
 
 
+    def test_token_dialog_says_that_name_and_email_are_shared(self):
+        for saved in (False, True):
+            d = dialogs.TokenDialog(None, saved_login=saved)
+            notes = [l for l in d.findChildren(QLabel) if "e-mail address are shared" in l.text()]
+            self.assertEqual(len(notes), 1)
+            self.assertIn("user name", notes[0].text())
+            self.assertIn("authors", notes[0].text())
+            self.assertIn("do not click", notes[0].text())
+            # read before the box where the token goes
+            layout = d.layout()
+            self.assertLess(layout.indexOf(notes[0]), layout.indexOf(d.entry))
+
     def test_no_text_is_cut_off_in_the_token_dialog(self):
         d = shown(dialogs.TokenDialog(None, saved_login=True))
         self.addCleanup(d.close)
         for item in d.findChildren(QLabel):
             self.assertTrue(item.wordWrap() or item.sizeHint().width() <= item.width(), item.text())
+
+
+class TermsWindowTests(WindowBase):
+    def test_the_terms_window_says_that_name_and_email_are_shared(self):
+        asked = []
+        self.win.ask = lambda title, text: asked.append(text) or False
+        self.win._offer_terms_page("pyannote/x")
+        self.assertEqual(len(asked), 1)
+        self.assertIn("e-mail address are shared", asked[0])
+        self.assertIn("do not click", asked[0])
 
 
 class FocusTests(WindowBase):

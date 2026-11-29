@@ -31,7 +31,7 @@ re:(?<![\\w])[ובלמשה]{0,2}זין(?![\\w])
 def transcript(segments, diar=None):
     main = pass_result(segments)
     return build_transcript({"source_file": "Call X_260101_120000.m4a", "sha256": "ab" * 32},
-                            [main], diar, [], Settings(), Glossary())
+                            [main], diar, [], Settings(num_speakers=2), Glossary())
 
 
 class LexiconTests(unittest.TestCase):

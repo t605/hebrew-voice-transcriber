@@ -17,7 +17,7 @@ def main(argv=None) -> int:
     ap.add_argument("--general-model", default=Settings.general_model)
     ap.add_argument("--hebrew-model", default=Settings.hebrew_model)
     ap.add_argument("--no-diarize", action="store_true", help="2+ speakers but skip speaker separation")
-    ap.add_argument("--speakers", default="2", choices=["1", "2", "3", "4", "auto"],
+    ap.add_argument("--speakers", default="1", choices=["1", "2", "3", "4", "auto"],
                     help="speakers in the recording; 1 = no separation, the single name labels the text")
     ap.add_argument("--names", default="", help="comma-separated speaker names")
     ap.add_argument("--highlight", default="legal", choices=["legal", "clean"])

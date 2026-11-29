@@ -26,7 +26,7 @@ def sample():
             "exclusive": [[0, 1.6, "SPEAKER_00"], [2, 3, "SPEAKER_01"], [8, 8.6, "SPEAKER_00"]]}
     regions = [(0, 3), (4.0, 6.0), (8, 8.6)]
     meta = {"source_file": "Call X_260101_120000.m4a", "sha256": "ab" * 32, "duration_s": 9}
-    return build_transcript(meta, [main, check], diar, regions, Settings(), Glossary())
+    return build_transcript(meta, [main, check], diar, regions, Settings(num_speakers=2), Glossary())
 
 
 class PipelineTests(unittest.TestCase):

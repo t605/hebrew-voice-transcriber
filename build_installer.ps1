@@ -4,7 +4,8 @@
 # Output:  <Dest>\HebrewVoiceTranscriber-Setup.exe   (default Dest: dist next to this script)
 #
 # Needs on this PC: the project environment .venv (made by Start.bat) with the packages installed,
-# internet to fetch PyInstaller into a private build environment, and Inno Setup 6
+# internet to fetch PyInstaller into a private build environment (and, once, the pinned FFmpeg build
+# into vendor\ffmpeg, see installer\ffmpeg_bundle.py), and Inno Setup 6
 # (winget install -e --id JRSoftware.InnoSetup --scope user). Nothing is installed system-wide.
 # -Work <folder>: keep the work folder there and reuse it (faster). ASCII-only file.
 param(
@@ -76,7 +77,7 @@ try {
     foreach ($p in $collectAll) { $pyArgs += "--collect-all $p " }
     foreach ($p in $collectData) { $pyArgs += "--collect-data $p " }
     foreach ($p in $metadata) { $pyArgs += "--recursive-copy-metadata $p " }
-    foreach ($p in @("tkinter", "customtkinter", "pytest", "IPython", "jupyter_client", "notebook")) { $pyArgs += "--exclude-module $p " }
+    foreach ($p in @("tkinter", "customtkinter", "pytest", "IPython", "jupyter_client", "notebook", "av")) { $pyArgs += "--exclude-module $p " }
     $pyArgs += "--distpath `"$dist`" --workpath `"$pwork`" --specpath `"$spec`" `"$src\app.py`""
     Invoke-Native "`"$bpy`" $pyArgs" "PyInstaller failed."
 
@@ -86,6 +87,9 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $app "$name.exe"))) { throw "PyInstaller did not produce $name.exe." }
     foreach ($f in @("README.txt", "hostility_keywords.txt", "glossary_example.txt")) { Copy-Item -LiteralPath (Join-Path $src $f) -Destination $app }
     Copy-Item -LiteralPath (Join-Path $src "LICENSE") -Destination (Join-Path $app "LICENSE.txt")
+    # the audio reader (FFmpeg, LGPL build) instead of PyAV, whose package contains GPL video codecs
+    foreach ($d in @(Get-ChildItem -LiteralPath $internal -Directory -Filter "av-*.dist-info")) { Remove-Item -LiteralPath $d.FullName -Recurse -Force }
+    Invoke-Native "`"$bpy`" `"$src\installer\ffmpeg_bundle.py`" `"$internal\ffmpeg`"" "Could not add the audio reader (FFmpeg)."
     # Microsoft C++ runtime next to the program, so a clean PC needs nothing installed
     foreach ($dll in @("msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll",
                        "msvcp140_codecvt_ids.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcruntime140_threads.dll", "vcomp140.dll", "concrt140.dll")) {

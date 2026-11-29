@@ -612,7 +612,8 @@ class MainWindow(QMainWindow):
         if self.ask("Terms not accepted yet",
                     f"Hugging Face refused the download because the terms of\n{repo}\nhave not been accepted "
                     "on your account yet.\n\nOpen the page now? Sign in, fill in the short form and click "
-                    "'Agree and access repository', then press 'Download Models' again."):
+                    "'Agree and access repository', then press 'Download Models' again.\n\n"
+                    + logic.SHARING_NOTE):
             webbrowser.open(f"https://huggingface.co/{repo}")
 
     def exporting(self) -> bool:

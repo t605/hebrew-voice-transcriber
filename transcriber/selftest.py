@@ -6,6 +6,7 @@ Writes a JSON report; exit code 0 = all checks passed. With a recording it also 
 transcription (the models must be downloaded). Nothing goes to the network."""
 
 import json
+import sys
 import tempfile
 import traceback
 from pathlib import Path
@@ -41,6 +42,24 @@ def _speakers():
     (torch.ones(4) @ torch.ones(4)).item()
 
 
+def _audio():
+    """Reads a short recording with the same reader that reads the user's files."""
+    import wave
+    from .audio import decode, ffmpeg_exe
+    if getattr(sys, "frozen", False) and ffmpeg_exe() is None:
+        raise FileNotFoundError("the audio reader (ffmpeg.exe) is not in the program folder")
+    with tempfile.TemporaryDirectory() as t:
+        path = Path(t) / "בדיקה.wav"
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(bytes(16000))
+        found = len(decode(path))
+    if found != 16000:
+        raise RuntimeError(f"one second of sound gave {found} samples instead of 16000")
+
+
 def _documents():
     from .export_docx import export
     from .hostility import DEFAULT_LEXICON, analyse, load_lexicon
@@ -65,7 +84,7 @@ def _versions():
         raise RuntimeError(f"version information missing for: {', '.join(missing)}")
 
 
-CHECKS = {"files": _files, "window": _window, "speech": _speech, "speakers": _speakers,
+CHECKS = {"files": _files, "window": _window, "audio": _audio, "speech": _speech, "speakers": _speakers,
           "documents": _documents, "versions": _versions}
 
 

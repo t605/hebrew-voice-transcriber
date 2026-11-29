@@ -110,6 +110,8 @@ QLabel#cardTitle {{ font-size: 16px; font-weight: 700; }}
 QLabel#field {{ font-weight: 600; }}
 QLabel#hint, QLabel#version, QLabel#progressText {{ color: {TEXT2}; font-size: 12px; }}
 QLabel#footer {{ color: {TEXT2}; }}
+QLabel#notice {{ background: #33290F; border: 1px solid #E0B04A; border-radius: 6px; color: #F2CE7E;
+    padding: 8px 10px; }}
 
 QLineEdit {{ background: {FIELD}; border: 1px solid {FIELD_BORDER}; border-radius: 8px; padding: 0 10px;
              min-height: 32px; selection-background-color: {ACCENT}; selection-color: {MAIN}; }}

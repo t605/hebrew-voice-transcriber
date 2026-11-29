@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from transcriber.ui import logic
@@ -49,8 +50,19 @@ class PrefsTests(unittest.TestCase):
     def test_defaults_when_nothing_saved(self):
         p = self.load()
         self.assertEqual((p.names, p.mode, p.speakers, p.highlight, p.hostility, p.glossary),
-                         ("Jane Doe, John Doe", "two-pass", "2", "legal", True, ""))
+                         ("", "two-pass", "1", "legal", True, ""))
         self.assertTrue(p.output.endswith("Voice Transcripts"))
+
+    def test_the_example_names_saved_by_an_earlier_version_are_cleared(self):
+        self.path.parent.mkdir()
+        self.path.write_text('{"names": "Jane Doe, John Doe"}', encoding="utf-8")
+        self.assertEqual(self.load().names, "")
+
+    def test_names_the_user_typed_are_kept(self):
+        self.path.parent.mkdir()
+        for typed in ("Jane Doe", "John Doe, Jane Doe", "ג'יין"):
+            self.path.write_text(json.dumps({"names": typed}), encoding="utf-8")
+            self.assertEqual(self.load().names, typed)
 
     def test_round_trip_keeps_the_0_5_keys(self):
         p = self.load()
@@ -72,12 +84,26 @@ class PrefsTests(unittest.TestCase):
         self.path.parent.mkdir()
         self.path.write_text('{"mode": "x", "speakers": "9", "highlight": "y"}', encoding="utf-8")
         p = self.load()
-        self.assertEqual((p.mode, p.speakers, p.highlight), ("two-pass", "2", "legal"))
+        self.assertEqual((p.mode, p.speakers, p.highlight), ("two-pass", "1", "legal"))
 
     def test_old_folder_settings_are_migrated(self):
         self.old.write_text('{"mode": "hebrew"}', encoding="utf-8")
         self.assertEqual(self.load().mode, "hebrew")
         self.assertTrue(self.path.is_file())
+
+    def test_a_first_start_needs_no_speaker_model_and_so_no_account(self):
+        from transcriber.config import DIARIZATION_MODEL, Settings
+        from transcriber.modelstore import missing_models
+        with mock.patch("transcriber.modelstore.is_cached", return_value=False):
+            first = missing_models(logic.make_settings(self.load()))
+        self.assertNotIn(DIARIZATION_MODEL, first)
+        self.assertTrue(first)
+        self.assertEqual(Settings().num_speakers, 1)
+
+    def test_a_saved_choice_of_speakers_is_kept(self):
+        self.path.parent.mkdir()
+        self.path.write_text('{"speakers": "2"}', encoding="utf-8")
+        self.assertEqual(logic.make_settings(self.load()).num_speakers, 2)
 
     def test_make_settings(self):
         p = self.load()

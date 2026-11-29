@@ -5,27 +5,27 @@ A package is listed when its metadata or its import folder is inside the build."
 
 import re
 import shutil
+import subprocess
 import sys
 from importlib import metadata
 from pathlib import Path
+
+import ffmpeg_bundle
+
+# the build tools, and PyAV: the installed program reads audio with its own FFmpeg instead
+NOT_SHIPPED = ("pyinstaller", "pip", "av")
 
 HEADER = """THIRD-PARTY COMPONENTS INSIDE HEBREW VOICE TRANSCRIBER
 =====================================================
 The program contains the components below, each under its own licence. This list is generated
 at build time. Licence texts are in the folder "licenses" next to this file: the general texts
-(GPL-2.0, GPL-3.0, LGPL-3.0, Apache-2.0, MIT, Python) and, for every package that ships one, its own files.
+(GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, Apache-2.0, MIT, Python) and, for every package that ships one, its own files.
 
 Notes
 - Python (PSF licence, licenses\\Python.txt) and the Microsoft Visual C++ runtime files are included.
 - Qt 6 / PySide6 is used under the LGPL v3. The Qt libraries are separate files in
   "_internal\\PySide6" and may be replaced by your own compatible build.
   Source code: https://download.qt.io/official_releases/
-- PyAV ("av") includes FFmpeg libraries in "_internal\\av.libs", built with --enable-version3
-  and with the encoders x264 and x265. x264 and x265 are under the GNU GPL version 2 or later;
-  FFmpeg built with them is under the GNU GPL version 3 or later. Also there: dav1d, SVT-AV1,
-  libvpx, libwebp, opus, LAME, opencore-amr, libvpl, zlib, libiconv and GCC runtime libraries,
-  each under its own licence. Sources: https://ffmpeg.org https://www.videolan.org/developers/x264.html
-  https://www.videolan.org/developers/x265.html https://github.com/PyAV-Org/pyav-ffmpeg
 - Also included inside packages: OpenSSL (Apache-2.0), Intel OpenMP runtime (Intel Simplified
   Software License) and the Silero voice-activity model (MIT).
 - The speech models are NOT part of this program: they are downloaded from huggingface.co by the
@@ -33,6 +33,27 @@ Notes
 - The program's own code is under the MIT licence (LICENSE.txt).
 
 """
+
+
+def ffmpeg_notice(version_text: str) -> str:
+    """The paragraph about the audio reader, from the output of its "ffmpeg -version"."""
+    lines = version_text.splitlines()
+    libraries = sorted({w.removeprefix("--enable-") for line in lines if line.startswith("configuration:")
+                        for w in line.split() if w.startswith("--enable-lib")})
+    return "\n".join([
+        "FFmpeg (the audio reader, a separate program)",
+        "---------------------------------------------",
+        f"{lines[0] if lines else 'FFmpeg'}",
+        "Files: \"_internal\\ffmpeg\" (ffmpeg.exe and its libraries). Licence: GNU LGPL version 3 or later",
+        "(_internal\\ffmpeg\\LICENSE.txt; licenses\\LGPL-3.0.txt, GPL-3.0.txt, LGPL-2.1.txt). The build has no",
+        "x264, x265 or other GPL-only parts. You may replace these files with your own compatible build.",
+        f"Build used, unchanged: {ffmpeg_bundle.URL}",
+        f"FFmpeg source code of this build: {ffmpeg_bundle.FFMPEG_SOURCE}",
+        f"Build scripts, which name the source of every library below: {ffmpeg_bundle.BUILD_SCRIPTS}",
+        "Libraries built into it, each under its own licence (the licence texts of these libraries are not",
+        "repeated here; they come with their sources):",
+        *[f"    {name}" for name in libraries],
+        "", ""])
 
 
 def licence_of(meta) -> str:
@@ -92,7 +113,7 @@ def main(app: str, output: str) -> int:
     found = {}
     for dist in metadata.distributions():
         name = dist.metadata["Name"]
-        if not name or name.lower() in ("pyinstaller", "pip"):
+        if not name or name.lower() in NOT_SHIPPED:
             continue
         folder = f"{name.replace('-', '_').lower()}-{dist.version}.dist-info".lower()
         inside = folder in present or any(m.lower() in present or f"{m.lower()}.pyd" in present
@@ -105,7 +126,10 @@ def main(app: str, output: str) -> int:
                                    dist.metadata.get("Home-page") or "")
     lines = [f"{n} {v}\n    licence: {lic}" + (f"\n    {url}" if url else "") for n, v, lic, url in
              (found[k] for k in sorted(found))]
-    Path(output).write_text(HEADER + "\n".join(lines) + "\n", encoding="utf-8", newline="\r\n")
+    reader = subprocess.run([str(internal / "ffmpeg" / "ffmpeg.exe"), "-version"], capture_output=True, text=True,
+                            errors="replace", check=True).stdout
+    Path(output).write_text(HEADER + ffmpeg_notice(reader) + "\n".join(lines) + "\n", encoding="utf-8",
+                            newline="\r\n")
     print(f"{len(found)} components listed")
     return 0 if found else 1
 

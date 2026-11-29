@@ -103,9 +103,10 @@ class StateTests(WindowBase):
     def test_defaults(self):
         w = self.win
         self.assertEqual(w.mode_box.currentText(), "Voice message (fast)")
-        self.assertEqual(w.speakers_box.currentText(), "2")
+        self.assertEqual(w.speakers_box.currentText(), "1")
         self.assertEqual(w.highlight_box.currentText(), "Legal review (all risks)")
-        self.assertEqual(w.names_edit.text(), "Jane Doe, John Doe")
+        self.assertEqual(w.names_edit.text(), "")
+        self.assertEqual(w.names_edit.placeholderText(), "Comma-separated names")
         self.assertTrue(w.host_check.isChecked())
         self.assertEqual(w.badge.text(), "Ready")
 
@@ -300,6 +301,7 @@ class ExportTests(WindowBase):
     def test_export_with_names(self):
         self.write(json.dumps(sample_transcript().to_dict(), ensure_ascii=False))
         self.win.ask_speakers = lambda tr, names, folder: {"SPEAKER_00": names[0]}
+        self.win.names_edit.setText("Jane Doe")
         self.win.host_check.setChecked(False)
         self.export()
         out = self.dir / "call_names.docx"

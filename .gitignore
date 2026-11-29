@@ -19,6 +19,8 @@ diarization.json
 run_log.json
 output/
 dist/
+# the FFmpeg build the installer takes its audio reader from (installer/ffmpeg_bundle.py downloads it)
+vendor/
 
 # Real recordings and their transcripts used for testing - private, never committed
 testing/
