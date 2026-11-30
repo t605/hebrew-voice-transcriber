@@ -13,7 +13,7 @@ from docx.shared import Pt, RGBColor
 from . import __version__
 from .compare import RUSSIAN_HEARD
 from .model import PRIORITY_ORDER, Flag, Transcript
-from .util import atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
+from .util import HEBREW_RUN, atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
 
 FONT = "Arial"  # covers Hebrew, Cyrillic and Latin
 SHADE = {"high": "FFB3B3", "medium": "FFD699", "low": "FFF59D"}
@@ -130,6 +130,16 @@ def _cell(cell, text: str, bold=False, size=9, shade=None, rtl=None):
     _run(p, text, bold=bold, size=size, shade=shade)
 
 
+def _name_cell(cell, name: str):
+    """A file name is read left to right, with only its Hebrew words right to left. Otherwise Word shows
+    the time before the date in "<Hebrew>_<date>_<time>"."""
+    p = cell.paragraphs[0]
+    _set_rtl(p, False)
+    for i, piece in enumerate(HEBREW_RUN.split(name)):
+        if piece:
+            _run(p, piece, size=9, rtl=bool(i % 2))
+
+
 def _new_table(doc, rows: int, cols: int):
     table = doc.add_table(rows=rows, cols=cols)
     table.style = "Table Grid"
@@ -211,11 +221,13 @@ def shown_flags(tr: Transcript, highlight: str) -> list[Flag]:
 WARNING_HE = {
     "damaged": "מפענח הקול דיווח על שגיאות: ייתכן שהקובץ פגום וחלק מהדיבור חסר.",
     "short": "פוענח פחות קול מהאורך הרשום בקובץ: ייתכן שחלק מההקלטה חסר.",
+    "longer": "נקרא יותר קול מהאורך הרשום בקובץ: ייתכן שמדובר בהקלטות מחוברות, והזמנים בתוכנת ההשמעה עשויים להיות שונים.",
     "ogg": "מבנה הקובץ אינו שלם: ייתכן שחלק מההקלטה חסר או לא נקרא.",
     "streams": "בקובץ כמה ערוצי קול: תומלל רק הראשון.",
     "source_changed": "קובץ המקור השתנה בזמן העיבוד: טביעת האצבע שבמסמך היא של הקובץ לפני השינוי.",
 }
-COMPARE_LENGTH = "יש להשוות את משך ההקלטה ואת הזמנים לנגן."
+COMPARE_LENGTH = "יש להשוות את משך ההקלטה ואת הזמנים עם מה שמוצג בתוכנת השמעה במחשב."
+OTHER_TRACKS = "יש להאזין גם לשאר הערוצים בתוכנת השמעה: דיבור שנמצא רק בהם חסר בתמליל."
 
 
 def _warnings(doc, m: dict) -> None:
@@ -225,7 +237,7 @@ def _warnings(doc, m: dict) -> None:
     for code in codes:
         text = "אזהרה: " + WARNING_HE.get(code, WARNING_HE["damaged"])
         if code != "source_changed":
-            text += " " + COMPARE_LENGTH
+            text += " " + (OTHER_TRACKS if code == "streams" else COMPARE_LENGTH)
         _para(doc, text, bold=True, size=11, color="C00000")
 
 
@@ -248,14 +260,18 @@ def _header(doc, tr: Transcript, highlight: str) -> None:
         ("מעברי זיהוי דיבור", passes or "-"),
         ("מקור הטקסט", _source_note(m)),
         *_speaker_rows(tr),
-        ("סימון בטקסט", HIGHLIGHT_NOTE[highlight]),
+        ("סימון בטקסט", HIGHLIGHT_NOTE[highlight] if len(m.get("passes", [])) != 1
+         else HIGHLIGHT_NOTE[highlight].replace(", אי-התאמה בין המעברים", "")),
         ("גרסת הכלי", f"{__version__} ({datetime.now():%Y-%m-%d %H:%M})"),
     ]
     t = _new_table(doc, 0, 2)
     for k, v in rows:
         c = t.add_row().cells
         _cell(c[0], k, bold=True)
-        _cell(c[1], str(v))
+        if k == "קובץ מקור":
+            _name_cell(c[1], str(v))
+        else:
+            _cell(c[1], str(v))
 
     counts = Counter(f.priority for f in tr.flags)
     p = doc.add_paragraph()
@@ -303,7 +319,8 @@ def _transcript(doc, tr: Transcript, highlight: str) -> None:
     high = {f.id for f in shown if f.priority == "high"}
 
     def numbers(ids) -> str:  # a star marks high priority for readers who cannot see the colour
-        return "[" + ",".join(f"{i}*" if i in high else str(i) for i in ids) + "]"
+        # each number in its own brackets: in "[1,2*]" the star was shown beside number 1
+        return "".join(f"[{i}*]" if i in high else f"[{i}]" for i in ids)
 
     for ti, turn in enumerate(tr.turns):
         p = doc.add_paragraph()
@@ -345,6 +362,10 @@ def _transcript(doc, tr: Transcript, highlight: str) -> None:
             _run(p, f"  ({STATUS[turn.status]})", italic=True, size=9.5, color="595959", rtl=side)
 
 
+# whose words the "alternative" of a flag are; by default the second pass
+ALTERNATIVE_FROM = {"foreign": "המודל העברי כתב (לא בטקסט)"}
+
+
 def _flag_row(tr: Transcript, f: Flag) -> list[str]:
     return [str(f.id), fmt_ts(f.start), tr.display_name(f.speaker)]
 
@@ -379,17 +400,22 @@ def _languages(doc, tr: Transcript) -> None:
               style="List Bullet")
     sw = [f for f in tr.flags if f.kind in ("language", "foreign")
           or (f.kind == "disagreement" and f.reason == RUSSIAN_HEARD)]
-    cross_checked = len(tr.meta.get("passes", [])) > 1
+    names = [p.get("pass") for p in tr.meta.get("passes", [])]
+    if len(names) < 2:
+        how = "בהרצה זו נעשה מעבר אחד בלבד, ולכן מקומות כאלה אינם מסומנים."
+    elif "backup" in names:  # phone call: the comparison is between two Hebrew models
+        how = ("בסוג הקלטה זה ההשוואה היא בין שני מודלים לעברית, ולכן מקומות כאלה אינם מסומנים; מסומנים רק "
+               "משפטים שהמודל הכללי כתב ברוסית או באנגלית.")
+    else:
+        how = "מקומות כאלה מפורטים להלן כאשר שני המעברים אינם מסכימים."
     _para(doc, "השפה נקבעת לפי הכתב שבו נכתבה כל מילה. מילים רוסיות שנאמרו בתוך משפט עברי עלולות "
-               "להיכתב באותיות עבריות על ידי המודל העברי; "
-               + ("מקומות כאלה מפורטים להלן כאשר שני המעברים אינם מסכימים." if cross_checked
-                  else "בהרצה זו נעשה מעבר אחד בלבד, ולכן מקומות כאלה אינם מסומנים."))
+               "להיכתב באותיות עבריות על ידי המודל העברי; " + how)
     if tr.meta.get("foreign_from_general_s", tr.meta.get("russian_from_general_s")) is not None:
         _para(doc, "הכלי מיועד לעברית. משפטים ברוסית או באנגלית נלקחו מהמודל הכללי, כי המודל העברי כותב "
                    "דיבור כזה באותיות עבריות חסרות משמעות. לקטעים אלה אין בדיקה צולבת של מודל שני והם "
                    "מסומנים 'להאזין בקפידה': אין להסתמך עליהם ללא האזנה.")
     if sw:
-        _table(doc, ["#", "זמן", "דובר", "טקסט", "המעבר השני שמע", "הערה"],
+        _table(doc, ["#", "זמן", "דובר", "טקסט", "גרסה אחרת", "הערה"],
                [_flag_row(tr, f) + [f.text or "-", f.alternative or "-", f.reason] for f in sw], hebrew=(5,))
 
 
@@ -400,7 +426,8 @@ def _verification(doc, tr: Transcript) -> None:
     fl = sorted(tr.flags, key=lambda f: (PRIORITY_ORDER[f.priority], f.start))
     rows = [[str(f.id), PRIORITY[f.priority], fmt_ts(f.start), tr.display_name(f.speaker),
              KIND.get(f.kind, f.kind), f.text or "-",
-             f.reason + (f" | המעבר השני: {f.alternative}" if f.alternative else ""), ""]
+             f.reason + (f" | {ALTERNATIVE_FROM.get(f.kind, 'המעבר השני')}: {f.alternative}"
+                         if f.alternative else ""), ""]
             for f in fl]
     _table(doc, ["#", "עדיפות", "זמן", "דובר", "סוג", "טקסט", "סיבה", "נבדק ✓ / תיקון"],
            rows, [SHADE[f.priority] for f in fl], hebrew=(6,))

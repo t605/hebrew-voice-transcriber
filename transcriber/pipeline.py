@@ -184,6 +184,7 @@ def process_file(src: str | Path, settings: Settings, control: RunControl) -> Pa
     }
     earlier = keep_earlier_records(out, control.log)
     _write_json(out / "run_log.json", {**meta, "status": "running"})
+    control.record = out / "run_log.json"
     try:
         _run(src, out, meta, started, settings, control, earlier)
     except BaseException as e:
@@ -199,6 +200,13 @@ def process_file(src: str | Path, settings: Settings, control: RunControl) -> Pa
     return out
 
 
+def warning_advice(code: str, read: str) -> str:
+    if code == "streams":
+        return ("Listen to the other tracks in a media player: speech that is only there is missing from the "
+                "transcript.")
+    return f"Length of the sound that was read: {read}. Compare it with the length your media player shows."
+
+
 def _run(src: Path, out: Path, meta: dict, started: datetime, settings: Settings, control: RunControl,
          earlier: bytes | None) -> None:
     from . import asr, diarize
@@ -209,7 +217,7 @@ def _run(src: Path, out: Path, meta: dict, started: datetime, settings: Settings
     meta["duration_s"] = round(len(audio) / SAMPLE_RATE, 2)
     meta["audio_warnings"] = warnings
     for w in warnings:
-        control.log(f"WARNING: {w['text']} Compare with a media player: {fmt_ts(meta['duration_s'])} was read.")
+        control.log(f"WARNING: {w['text']} {warning_advice(w['code'], fmt_ts(meta['duration_s']))}")
     regions = asr.speech_regions(audio)
 
     specs = settings.passes()

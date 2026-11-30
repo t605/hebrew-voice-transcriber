@@ -86,6 +86,51 @@ class NoticeTextTests(unittest.TestCase):
             self.assertIn(part, text)
 
 
+class IntelLicenceTests(unittest.TestCase):
+    """H6: the Intel runtime and maths library are redistributed only with Intel's copyright and terms."""
+
+    def test_the_licence_text_ships_and_the_notice_points_at_it(self):
+        text = (ROOT / "installer" / "licenses" / "Intel-Simplified-Software-License.txt").read_text(encoding="utf-8")
+        self.assertIn("Intel Simplified Software License (Version October 2022)", text)
+        self.assertIn("Redistributions must reproduce", text)
+        self.assertIn("SPECIFICALLY EXCLUDED AND WILL NOT APPLY", " ".join(text.split()))  # the last sentence
+        head = notices.header()
+        self.assertIn("Intel-Simplified-Software-License.txt", head)
+        self.assertIn("Copyright (C) 1997-2025, Intel Corporation", head)
+
+
+class IntelOpenMPTests(unittest.TestCase):
+    """N-M18: the OpenMP runtime comes under another Intel agreement than the maths library."""
+
+    def test_its_own_agreement_and_third_party_list_ship(self):
+        folder = ROOT / "installer" / "licenses"
+        agreement = (folder / "Intel-EULA-for-Developer-Tools.txt").read_text(encoding="utf-8")
+        self.assertIn("Intel End User License Agreement for Developer Tools (Version August 2024)", agreement)
+        listing = (folder / "Intel-OpenMP-third-party-programs.txt").read_text(encoding="utf-8", errors="replace")
+        self.assertIn("OpenMP Runtime library", listing)
+        head = " ".join(notices.header().split())
+        for words in ("Intel-EULA-for-Developer-Tools.txt", "Intel-OpenMP-third-party-programs.txt",
+                      "may not be reverse engineered"):
+            self.assertIn(words, head)
+
+
+class MissingCopyrightTests(Temp):
+    """N-H8: a package that ships no licence file got the general MIT text with an empty copyright line."""
+
+    def test_the_authors_own_text_is_supplied_for_packages_that_ship_none(self):
+        for name, owner in (("ctranslate2", "SYSTRAN"), ("primePy", "Indrajit Jana")):
+            target = self.dir / name
+            self.assertEqual(notices.supplied_licence(name, target), 1, name)
+            self.assertIn(owner, next(target.iterdir()).read_text(encoding="utf-8"))
+        self.assertEqual(notices.supplied_licence("no-such-package", self.dir / "x"), 0)
+
+    def test_a_package_without_any_copyright_text_stops_the_build(self):
+        self.assertTrue(notices.needs_own_text("MIT"))
+        self.assertTrue(notices.needs_own_text("MIT License"))
+        self.assertTrue(notices.needs_own_text("BSD-3-Clause"))
+        self.assertFalse(notices.needs_own_text("Apache-2.0"))
+
+
 class BuildScriptTests(unittest.TestCase):
     def test_the_reader_is_prepared_and_required_before_the_tests(self):
         """M28."""

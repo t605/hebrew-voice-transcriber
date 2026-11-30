@@ -10,7 +10,7 @@ people's personal data.
 
 ## Install: three steps
 
-You need a Windows 10 or 11 computer (64-bit), internet, and about 6 GB of free disk space. You do not need Python.
+You need a Windows 10 or 11 computer (64-bit), internet, and about 6 GB of free disk space (9 GB for the **Phone call** type). You do not need Python.
 Take your time: read one step, do it, then read the next one.
 
 ### Step 1: Download one file
@@ -86,10 +86,10 @@ This table is for everybody, also with one speaker.
 |---|---|
 | A window **Hugging Face token** opens, and only one person speaks | **Speakers in recording** is not 1. Click **Skip speaker model**: the other models are downloaded. When no download is running, set the number to **1**. (**Cancel** downloads nothing.) |
 | "All required models are already installed." | Nothing is wrong. Click **OK**. |
-| **Not enough disk space** ... "Download anyway?" | Click **No**, free some disk space, and click **Download Models** again. |
+| **Low disk space** ... "Download anyway?" | Click **No**, free some disk space, and click **Download Models** again. |
 | **Download failed**, "Download failed for ...", or "... is incomplete; please try again" | Check the internet connection and the free disk space. Click **Download Models** again. |
 | **Models missing** when you click **Start Transcription** | Click **OK**, then click **Download Models**. |
-| **Check before starting** | It appears when **Speakers in recording** is 1 and a name is typed (the name will label every line of every chosen recording) or two or more names are typed (they are not used), and for the **Phone call** type with 1 speaker. If this is right, click **Yes**. **No** starts nothing. |
+| **Check before starting** | It appears when **Speakers in recording** is 1 and a name is typed (the name will label every line of every chosen recording) or two or more names are typed (they are not used), for the **Phone call** type with 1 speaker, and for the **Voice message** type with a speakers number other than 1. If this is right, click **Yes**. **No** starts nothing. |
 | "The output folder is inside the recordings folder." | Click **No** and choose another output folder. |
 | **Finished with errors** | Read the **Activity Log**. The lines that start with "ERROR" say what happened. After a folder run, the **Summary** at the end says OK, CHECK or FAILED for each recording. |
 | A "WARNING:" line with "Compare with a media player", or a red Hebrew line near the top of the Word file | The recording may be damaged or incomplete, or only its first sound track was used. Compare the length with a media player (in the Word header: row משך). |
@@ -101,7 +101,7 @@ is transcribed). **Not every damage can be found: always compare the length with
 
 ### Stop, pause and closing
 
-- **Stop** asks "Stop the transcription?". The step that is running is lost. Finished steps are kept, and **Start
+- **Stop** asks "Stop the transcription?". The step that is running is lost (on a long recording this can be hours of work). Finished steps are kept, and **Start
   Transcription** uses them again (same recording and output folder).
 - The running step is also lost if you close the window or the PC restarts (also for a Windows update).
 - **Pause / Resume** pauses after the current sentence. A pause does not survive closing the window.

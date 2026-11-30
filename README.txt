@@ -76,8 +76,10 @@ words, and with coloured marks that say "listen here".
   Hebrew model; sentences the general model heard as Russian or English are
   taken from the general model (the Hebrew model writes such speech as
   meaningless Hebrew letters) and are marked "listen carefully", because no
-  second model checks them. The document states which model supplied which
-  part.
+  second model checks them. The words the Hebrew model had written at such a
+  place are not part of the text; the report shows them beside the mark, in the
+  column  גרסה אחרת  ("other version"). The document states which model supplied
+  which part.
 - One speaker (e.g. a voice message): no speaker separation; if you type exactly
   one name, that name labels the text. Two or more (e.g. a call): you set the
   number of people, the tool separates the speakers (Speaker 1 / Speaker 2),
@@ -233,8 +235,8 @@ saved setting was kept. For a first test with one voice, click the box and
 choose 1.
 
 3c. PRESS "Download Models"
-WHAT: Check that you have internet and at least 5 GB of free disk space. Click
-the button "Download Models" in the block "3. Processing Control". Press it
+WHAT: Check that you have internet and at least 6 GB of free disk space (9 GB
+for the type "Phone call"). Click the button "Download Models" in the block "3. Processing Control". Press it
 once.
 YOU WILL SEE:
   - at the top right: "Downloading models";
@@ -247,9 +249,9 @@ About 5 GB must arrive, so it can take a long time. Do not close the window. A
 download cannot be paused or stopped.
 AT THE END YOU WILL SEE: "Download finished" at the top right, and the line
 "Models downloaded. Press Start Transcription."
-IF you see "Not enough disk space" with the question "Download anyway?": press
-"No", free some disk space, and press "Download Models" again. ("Yes" tries
-the download anyway.)
+IF you see "Low disk space" with the question "Download anyway?": press "No",
+free some disk space, and press "Download Models" again. ("Yes" tries the
+download anyway.)
 IF you see "Download failed": check the internet. Then press "Download Models"
 again.
 IF you see "All required models are already installed.": press "OK" and go on.
@@ -313,8 +315,11 @@ YOU WILL SEE: a sound file on the computer, with a name that ends in .ogg,
 .opus, .m4a, .mp3 or another type listed in section 1.
 
 STEP 2 - Give the recording its own folder
-WHAT: Make a new folder, for example on the desktop: right-click an empty place
-on the desktop (press the RIGHT mouse button once), choose "New", then "Folder",
+WHAT: Make a new folder in a place that is not copied to the internet. On many
+PCs the Desktop, Documents and Pictures are copied to OneDrive, so do not use
+them. Open File Explorer (the yellow folder icon on the taskbar), click the
+address bar at the top, type  %USERPROFILE%  and press Enter. Right-click an
+empty place (press the RIGHT mouse button once), choose "New", then "Folder",
 type  Recordings  and press Enter. Put the recording into it.
 WHY: results are saved in a different folder, so originals and results do not
 mix.
@@ -671,12 +676,15 @@ Start Transcription
                    - "Speakers in recording" is 1 and two or more names are
                      typed: the names are not used;
                    - the type is "Phone call" and "Speakers in recording" is 1:
-                     the two sides are not separated.
+                     the two sides are not separated;
+                   - the type is "Voice message" and "Speakers in recording" is
+                     not 1: one voice can be split into several speakers.
                    Answer "Yes" to start. Answer "No": nothing starts.
 Pause / Resume     Pauses after the current sentence; press again to continue.
                    A pause does not survive closing the window.
 Stop               Asks "Stop the transcription?". "Yes" stops after the current
-                   sentence. The step that is running is lost. Finished steps
+                   sentence. The step that is running is lost (on a long
+                   recording this can be hours of work). Finished steps
                    are saved: pressing Start Transcription again on the same
                    file, with the same output folder, uses them again.
                    The running step is also lost if the window is closed or the
@@ -825,9 +833,10 @@ Header       Source file, SHA-256 fingerprint (taken BEFORE processing),
              משך), models used, which model supplied the text, how speakers and
              names were set, which highlighting was used, number of flags.
 Warning      A red line in Hebrew near the top, starting with אזהרה ("warning"),
-             appears if the recording may be damaged or incomplete, has more
-             than one sound track, or changed while it was processed (section
-             15).
+             appears if the recording may be damaged or incomplete, holds more
+             sound than the file says (for example joined recordings), has
+             more than one sound track, or changed while it was processed
+             (section 15).
 Section 1    Headed תמלול אוטומטי (כפי שהפיק מנוע הזיהוי, ללא עריכה):
              "automatic transcript, as the engine produced it, not edited". One
              paragraph per speaker turn, [HH:MM:SS] Speaker: text. Hebrew
@@ -1076,7 +1085,7 @@ DOWNLOADING THE MODELS
     Check the internet connection and the free disk space. Read the Activity
     Log. Then press "Download Models" again. If the token window opens, paste
     the token again. The same applies to "... is incomplete; please try again".
-"Not enough disk space ... Download anyway?"
+"Low disk space ... Download anyway?"
     Press "No", free some disk space, then press "Download Models" again.
 "Paste the token first, or press 'Skip speaker model'."
     Paste the token and press "Download", or press "Skip speaker model".

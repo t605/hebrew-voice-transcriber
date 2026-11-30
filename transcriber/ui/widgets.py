@@ -68,6 +68,8 @@ class Badge(QLabel):
         self.setAccessibleName(f"Status: {text}")
         _, _, colour = theme.BADGE_COLOURS[self.kind]
         self.setStyleSheet(f"color: {colour}; font-weight: 600; padding: 0 16px 0 30px;")
+        self.ensurePolished()
+        self.setMinimumWidth(max(120, self.sizeHint().width()))  # the status word is never cut
         self.updateGeometry()
         self.update()
 

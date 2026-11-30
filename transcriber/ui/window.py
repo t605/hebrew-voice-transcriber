@@ -351,6 +351,8 @@ class MainWindow(QMainWindow):
     def set_state(self, state: State):
         self.state = state
         self.badge.show_state(state)
+        if isinstance(self.centralWidget(), PageScroll):  # a longer status word may need the narrow layout
+            self.page.fit(self.centralWidget().viewport().width())
         allowed = logic.availability(state)
         buttons = ((self.btn_start, allowed.start), (self.btn_pause, allowed.pause),
                    (self.btn_stop, allowed.stop), (self.btn_download, allowed.download))
@@ -418,10 +420,16 @@ class MainWindow(QMainWindow):
         elif kind == "exported":
             self._exported(*args)
 
+    def _show_result(self):
+        """In a low window the footer and the result buttons are below the edge: bring them into view."""
+        self.page.layout().activate()
+        self.centralWidget().ensureWidgetVisible(self.btn_export, 0, 24)
+
     def _ended(self, state: State):
         self.control = None
         self.progress.setRange(0, 100)  # after a download the bar was a moving "busy" bar
         self.set_state(state)
+        QTimer.singleShot(0, self, self._show_result)  # not run if the window is gone
         if state == State.FINISHED:
             self.progress.setValue(100)
         self.progress_label.setText(logic.ended_text(state, self.file_no, self.file_count))
@@ -571,6 +579,8 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentIndex(0)
         self.control = self._new_control()
         self._run_worker(State.TRANSCRIBING, jobs.transcribe, files, settings, self.control, self.q.put)
+        self.log(f"Recording type: {self.mode_box.currentText()}. Speakers in recording: "
+                 f"{self.speakers_box.currentText()}.")
         self.log_view.setFocus()  # not on Pause: a second Enter must not pause the run
 
     @staticmethod
@@ -597,8 +607,7 @@ class MainWindow(QMainWindow):
     def stop(self):
         if not (self.control and self.busy()):
             return
-        if not self.ask("Stop", "Stop the transcription?\n\nThe step that is running now is lost. Finished "
-                                "steps are saved and used again next time."):
+        if not self.ask("Stop", "Stop the transcription?\n\n" + logic.LOST_STEP):
             return
         if self.control and self.busy():  # the run may have ended while the question was open
             self.set_state(State.STOPPING)
@@ -647,8 +656,10 @@ class MainWindow(QMainWindow):
             return
         need, free = logic.download_gb(missing), logic.free_gb()
         if free is not None and free < need + 1 and not self.ask(
-                "Not enough disk space", f"About {need:.1f} GB must be downloaded, but only {free:.1f} GB is free "
-                "on the disk where the models are stored.\n\nDownload anyway?"):
+                "Low disk space", f"About {need:.1f} GB must be downloaded, and {free:.1f} GB is free on the disk "
+                "where the models are stored. That is not enough, or leaves less than 1 GB to spare.\n\n"
+                "Download anyway?"):
+            self.log("Download cancelled: low disk space. Nothing was downloaded.")
             return
         self.log(f"About {need:.1f} GB to download" + (f" (free disk space: {free:.0f} GB)" if free else "")
                  + ". It can take a long time. The moving bar does not show how much is done. A download cannot "
@@ -745,9 +756,23 @@ class MainWindow(QMainWindow):
         else:
             self.tell("Help", f"The user guide was not found:\n{README}")
 
+    def _mark_interrupted(self):
+        """The window closes during a long step: the run's record must not stay at "running"."""
+        record = getattr(self.control, "record", None)
+        if record is None:
+            return
+        try:
+            data = json.loads(Path(record).read_text(encoding="utf-8"))
+            if data.get("status") == "running":
+                from ..pipeline import _write_json
+                _write_json(Path(record), {**data, "status": "stopped",
+                                           "finished": datetime.now().isoformat(timespec="seconds")})
+        except (OSError, ValueError):
+            pass
+
     def closeEvent(self, event):
-        if self.busy() and not self.ask("Quit", "A job is running. Stop it and quit?\n\nThe step that is "
-                                                "running now is lost."):
+        if self.busy() and not self.ask("Quit", logic.QUIT_DOWNLOAD if self.state == State.DOWNLOADING
+                                        else "A job is running. Stop it and quit?\n\n" + logic.LOST_STEP):
             event.ignore()
             return
         if self.exporting() and not self.ask("Quit", "The Word and Excel files are still being written. "
@@ -760,6 +785,7 @@ class MainWindow(QMainWindow):
             self.worker.join(3)  # let a file that is being saved be finished
         if self.exporting():
             self.export_worker.join(3)
+        self._mark_interrupted()
         logic.keep_awake(False)
         self.save_prefs()
         event.accept()

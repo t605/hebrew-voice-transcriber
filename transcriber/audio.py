@@ -27,7 +27,7 @@ def ffmpeg_exe() -> Path | None:
 
 # Raise it when the same recording may give other samples or other times than before: saved passes made
 # with an earlier reader are then made again.
-READER_REVISION = 2
+READER_REVISION = 3
 # Containers that hold their own sound. Playlists and manifests (hls, dash, concat ...) are refused:
 # they make FFmpeg read OTHER files, so the fingerprint would not belong to what was transcribed.
 FORMATS = "mov,ogg,mp3,wav,aac,flac,amr,amrnb,amrwb,matroska,w64,caf,aiff,asf,mpegts,avi"
@@ -40,10 +40,15 @@ def _input_options() -> list[str]:
     return ["-protocol_whitelist", "file", "-format_whitelist", FORMATS]
 
 
+# Time stamps are first made to run only forwards (a joined recording starts them again at zero, and the gap
+# filler would then cut that sound away); after that a gap becomes silence, so later times stay the player's.
+_FILL_GAPS = ("asetpts='st(1,max(PTS,ld(0)));st(0,ld(1)+NB_SAMPLES/SR/TB);ld(1)',"
+              "aresample=async=1")
+
+
 def ffmpeg_command(exe: Path, source: str | Path, rate: int) -> list[str]:
-    # a gap in the time stamps becomes silence, so every later time stays the player's time
-    # (AMR has no time stamps to follow)
-    gaps = [] if Path(source).suffix.lower() == ".amr" else ["-af", "aresample=async=1"]
+    # AMR has no time stamps to follow
+    gaps = [] if Path(source).suffix.lower() == ".amr" else ["-af", _FILL_GAPS]
     return [str(exe), "-hide_banner", "-nostdin", "-v", "error", *_input_options(), "-err_detect", "crccheck",
             "-i", str(Path(source).resolve()), "-map", "0:a:0", *gaps, "-f", "s16le", "-acodec", "pcm_s16le",
             "-ar", str(rate), "-ac", "1", "pipe:1"]
@@ -101,7 +106,7 @@ def _warn(warnings: list, code: str, text: str) -> None:
 
 def decode(source: str | Path, rate: int = SAMPLE_RATE, warnings: list | None = None) -> np.ndarray:
     """warnings: if a list is given, signs of damaged or ignored sound are added to it as
-    {"code": "damaged" | "short" | "ogg" | "streams", "text": ...}."""
+    {"code": "damaged" | "short" | "longer" | "ogg" | "streams", "text": ...}."""
     exe = ffmpeg_exe()
     if warnings is not None and (found := ogg_problem(source)):
         _warn(warnings, "ogg", found)
@@ -127,6 +132,10 @@ def decode(source: str | Path, rate: int = SAMPLE_RATE, warnings: list | None = 
                 and declared - read > max(1.0, 0.01 * declared)):
             _warn(warnings, "short", f"Only {read:.0f} s of sound could be read, but the file says it is "
                   f"{declared:.0f} s long: part of the recording may be missing.")
+        elif (declared and Path(source).suffix.lower() in _DECLARED
+                and read - declared > max(1.0, 0.01 * declared)):
+            _warn(warnings, "longer", f"{read:.0f} s of sound were read, but the file says it is {declared:.0f} s "
+                  "long: it may hold joined recordings, and a media player may show other times.")
         if streams > 1:
             _warn(warnings, "streams", f"The file has {streams} sound tracks. Only the first one was transcribed.")
     return samples

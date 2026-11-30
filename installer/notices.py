@@ -19,8 +19,8 @@ HEADER = """THIRD-PARTY COMPONENTS INSIDE HEBREW VOICE TRANSCRIBER
 =====================================================
 The program contains the components below, each under its own licence. This list is generated
 at build time. Licence texts are in the folder "licenses" next to this file: the general texts
-(GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, Apache-2.0, MIT, Python) and the licence files that the
-packages ship themselves.
+(GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, Apache-2.0, MIT, the two Intel licences, Python) and
+the licence files that the packages ship themselves.
 
 Notes
 - Python (PSF licence, licenses\\Python.txt) and the Microsoft Visual C++ runtime files are included.
@@ -31,16 +31,22 @@ Notes
   https://download.qt.io/official_releases/QtForPython/
   Third-party code inside Qt: https://doc.qt.io/qt-6/licenses-used-in-qt.html
 - CTranslate2 (MIT licence, by the OpenNMT authors) runs the speech models.
-- Also included inside packages: OpenSSL (Apache-2.0), the Silero voice-activity model (MIT), and, from
-  Intel, the OpenMP runtime and parts of the oneAPI Math Kernel Library (inside torch and CTranslate2),
-  which Intel distributes under its own licence terms.
+- Also included inside packages: OpenSSL (Apache-2.0) and the Silero voice-activity model (MIT).
+- From Intel, unchanged, in binary form. Copyright (C) 1997-2025, Intel Corporation. All rights reserved.
+  These Intel files may not be reverse engineered, decompiled or disassembled.
+  * Parts of the oneAPI Math Kernel Library, inside torch and CTranslate2: Intel Simplified Software License,
+    licenses\Intel-Simplified-Software-License.txt
+  * The OpenMP runtime (libiomp5md.dll), delivered with CTranslate2 and with torch: Intel End User License
+    Agreement for Developer Tools, licenses\Intel-EULA-for-Developer-Tools.txt, and the notices in
+    licenses\Intel-OpenMP-third-party-programs.txt (both taken from Intel's package intel-openmp 2025.3.0,
+    whose file is identical to the one in CTranslate2).
 - The program's own code is under the MIT licence (LICENSE.txt).
 
-Speech models (NOT part of this program: the user downloads them from huggingface.co, each under the
-licence and terms shown on its page)
-    https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ct2
-    https://huggingface.co/ivrit-ai/whisper-large-v3-ct2
-    https://huggingface.co/Systran/faster-whisper-large-v3
+Speech models (NOT part of this program: the user downloads them from huggingface.co, in the versions
+the program was tested with; licence as shown on each model's page on 2026-11-30)
+    https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ct2        (Apache-2.0, by ivrit-ai)
+    https://huggingface.co/ivrit-ai/whisper-large-v3-ct2              (Apache-2.0, by ivrit-ai)
+    https://huggingface.co/Systran/faster-whisper-large-v3            (MIT, by Systran)
     https://huggingface.co/pyannote/speaker-diarization-community-1   (CC-BY-4.0, by pyannote)
 
 """
@@ -103,6 +109,26 @@ def general_text(licence: str) -> str | None:
     return "Apache-2.0.txt" if "apache" in low else "MIT.txt" if "mit" in low.split() or low == "mit" else None
 
 
+# licence files of authors whose package ships none (downloaded from their repositories on 2026-11-30:
+# github.com/OpenNMT/CTranslate2 tag v4.8.2, github.com/janaindrajit/primePy branch master)
+SUPPLIED = Path(__file__).parent / "licenses" / "packages"
+
+
+def supplied_licence(name: str, folder: Path) -> int:
+    source = SUPPLIED / name.lower() / "LICENSE.txt"
+    if not source.is_file():
+        return 0
+    folder.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, folder / "1-LICENSE.txt")
+    return 1
+
+
+def needs_own_text(licence: str) -> bool:
+    """MIT and BSD licences require the authors' own copyright line: a general text is not enough."""
+    low = licence.lower()
+    return "mit" in low.replace("-", " ").split() or "bsd" in low
+
+
 def packed_modules(app: Path) -> set[str]:
     """Top-level names of the pure Python modules packed inside the exe (they have no folder)."""
     from PyInstaller.archive.readers import CArchiveReader
@@ -141,6 +167,7 @@ def main(app: str, output: str) -> int:
         for dist in dists:
             modules.setdefault(dist, []).append(module)
     found = {}
+    without_text = []
     for dist in metadata.distributions():
         name = dist.metadata["Name"]
         if not name or name.lower() in NOT_SHIPPED:
@@ -150,8 +177,11 @@ def main(app: str, output: str) -> int:
                                           for m in modules.get(name, []))
         if inside:
             licence = licence_of(dist.metadata)
-            if not copy_licences(dist, texts / name) and general_text(licence):
-                licence += f" (text: licenses\\{general_text(licence)})"
+            if not (copy_licences(dist, texts / name) or supplied_licence(name, texts / name)):
+                if needs_own_text(licence):
+                    without_text.append(f"{name} {dist.version} ({licence})")
+                elif general_text(licence):
+                    licence += f" (text: licenses\\{general_text(licence)})"
             found[name.lower()] = (name, dist.version, licence,
                                    dist.metadata.get("Home-page") or "")
     lines = [f"{n} {v}\n    licence: {lic}" + (f"\n    {url}" if url else "") for n, v, lic, url in
@@ -161,7 +191,9 @@ def main(app: str, output: str) -> int:
     Path(output).write_text(header() + ffmpeg_notice(reader) + "\n".join(lines) + "\n", encoding="utf-8",
                             newline="\r\n")
     print(f"{len(found)} components listed")
-    return 0 if found else 1
+    for entry in sorted(without_text):
+        print(f"      NO COPYRIGHT TEXT: {entry} - add installer\\licenses\\packages\\<name>\\LICENSE.txt")
+    return 0 if found and not without_text else 1
 
 
 if __name__ == "__main__":

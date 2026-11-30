@@ -110,6 +110,8 @@ QLabel#cardTitle {{ font-size: 16px; font-weight: 700; }}
 QLabel#field {{ font-weight: 600; }}
 QLabel#hint, QLabel#version, QLabel#progressText {{ color: {TEXT2}; font-size: 13px; }}
 QLabel#footer {{ color: {TEXT2}; }}
+QDialog QLabel {{ border: 2px solid transparent; border-radius: 4px; }}
+QDialog QLabel:focus, QDialog QLabel#notice:focus, QDialog QLabel#hint:focus {{ border: 2px solid {TEXT}; }}
 QLabel#notice {{ background: #33290F; border: 1px solid #E0B04A; border-radius: 6px; color: #F2CE7E;
     padding: 8px 10px; }}
 

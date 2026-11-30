@@ -95,9 +95,12 @@ def foreign_flags(turns: list[Turn], main_pass: dict) -> list[Flag]:
         ws = [turn.words[i] for i in idx]
         text = _join(ws)
         lang = FOREIGN_NAME.get(script_of(text), "שפה זרה")
+        # what the Hebrew model had written there: shown beside the mark, never part of the text
+        replaced = " ".join(filter(None, (segments[i].get("replaced", "")
+                                          for i in dict.fromkeys(w.segment for w in ws))))
         out.append(Flag("foreign", "high", ws[0].start, ws[-1].end, text,
                         f"קטע ב{lang}: נכתב על ידי המודל הכללי בלבד, ללא בדיקה צולבת. יש להאזין בקפידה",
-                        ti, idx, speaker=turn.speaker))
+                        ti, idx, alternative=replaced, speaker=turn.speaker))
     return out
 
 

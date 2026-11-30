@@ -39,6 +39,10 @@ def script_of(text: str) -> str:
     return best if counts[best] else ""
 
 
+# Hebrew words of a file name (the group makes re.split keep them)
+HEBREW_RUN = re.compile("([\u0590-\u05ff]+(?:[ '\"\u05f3\u05f4-]+[\u0590-\u05ff]+)*)")
+
+
 def is_hebrew_line(text: str) -> bool:
     """Reading direction of a line in the Hebrew documents. A line with a Hebrew word stays right-to-left,
     also with long English terms in it, unless its Russian words outnumber the Hebrew ones. A line

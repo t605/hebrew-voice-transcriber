@@ -11,7 +11,7 @@ os.environ["PYANNOTE_METRICS_ENABLED"] = "false"  # pyannote usage statistics: a
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
-from .config import DIARIZATION_MODEL, MODELS
+from .config import DIARIZATION_MODEL, MODEL_REVISIONS, MODELS
 
 
 def repo_of(name: str) -> str:
@@ -41,9 +41,9 @@ def local_path(repo: str) -> str | None:
     try:
         if _is_whisper(repo):
             from faster_whisper.utils import download_model
-            return download_model(repo, local_files_only=True)
+            return download_model(repo, local_files_only=True, revision=MODEL_REVISIONS.get(repo))
         from huggingface_hub import snapshot_download
-        path = snapshot_download(repo, local_files_only=True)
+        path = snapshot_download(repo, local_files_only=True, revision=MODEL_REVISIONS.get(repo))
         return path if _complete(path, DIARIZATION_FILES) else None
     except Exception:
         return None
@@ -81,8 +81,9 @@ def download(repo: str, token: str | None = None, log=print) -> str:
     log(f"Downloading model files: {repo}")
     if _is_whisper(repo):
         from faster_whisper.utils import download_model
-        return download_model(repo, use_auth_token=False)  # False, not None: not even a saved login
-    path = snapshot_download(repo, token=token)
+        # False, not None: not even a saved login
+        return download_model(repo, use_auth_token=False, revision=MODEL_REVISIONS.get(repo))
+    path = snapshot_download(repo, token=token, revision=MODEL_REVISIONS.get(repo))
     if not _complete(path, DIARIZATION_FILES):
         raise RuntimeError(f"Download of {repo} is incomplete; please try again.")
     return path

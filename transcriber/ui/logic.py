@@ -121,7 +121,12 @@ def make_settings(prefs: Prefs) -> Settings:
 def start_warnings(settings: Settings, count: int) -> list[str]:
     """What the user should confirm before a long run: what will be written about who spoke."""
     if not settings.single_speaker:
-        return []
+        if settings.mode != "two-pass":
+            return []
+        return [f"Recording type is Voice message, but Speakers in recording is "
+                f"{settings.num_speakers or 'Auto'}. A voice message normally has one speaker. With this setting "
+                "one voice can be split into several speakers. If only one person speaks, set Speakers in "
+                "recording to 1."]
     found, names = [], settings.speaker_names
     where = "in this recording" if count == 1 else f"in all {count} recordings"
     if len(names) == 1:
@@ -204,8 +209,15 @@ _FOOTER = {
 }
 
 
-NO_SPEAKER_MODEL = ("The speaker model was NOT downloaded. Set Speakers in recording to 1, or press "
-                    "Download Models again and paste a token.")
+NO_SPEAKER_MODEL = ("The speaker model was NOT downloaded. If only ONE person speaks, set Speakers in recording "
+                    "to 1. If 2 or more people speak, press Download Models again and paste a token.")
+
+LOST_STEP = ("The step that is running now (one model reading the recording, or speaker separation) is lost and "
+             "starts again from its beginning next time. For a long recording this can be hours of work. Finished "
+             "steps are saved and used again.")
+
+QUIT_DOWNLOAD = ("Models are being downloaded. Stop the download and quit?\n\nModels that are complete are kept. "
+                 "Press Download Models next time to get the rest.")
 
 
 EXPORTING = ("Writing the Word and Excel files. A long recording can take a minute or more. "

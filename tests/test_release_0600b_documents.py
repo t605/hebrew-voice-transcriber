@@ -145,7 +145,35 @@ class WarningTests(Temp):
             self.assertNotIn(warning, text)
 
     def test_every_warning_code_has_hebrew_wording(self):
-        self.assertEqual(set(export_docx.WARNING_HE), {"damaged", "short", "ogg", "streams", "source_changed"})
+        self.assertEqual(set(export_docx.WARNING_HE),
+                         {"damaged", "short", "longer", "ogg", "streams", "source_changed"})
+
+
+class ModeNoteTests(Temp):
+    """N-H7, N-M7: the report promised a comparison that this recording type never makes."""
+
+    CLAIM = "כאשר שני המעברים אינם מסכימים"
+
+    def passes(self, *names):
+        return [{"pass": n, "model": "m", "options": {"language": None}} for n in names]
+
+    def test_only_the_voice_message_type_compares_with_the_general_model(self):
+        self.assertIn(self.CLAIM, self.text(self.word(transcript(passes=self.passes("hebrew", "general")))))
+        call = self.text(self.word(transcript(passes=self.passes("hebrew", "backup", "general"))))
+        self.assertNotIn(self.CLAIM, call)
+        self.assertIn("שני מודלים לעברית", call)
+
+    def test_a_single_pass_header_does_not_list_disagreements(self):
+        self.assertNotIn("אי-התאמה בין המעברים", self.text(self.word(transcript())))
+
+
+class SortSafetyTests(Temp):
+    """N-H5: sorting in Excel moved the notes away from the hidden key of their line."""
+
+    def test_the_filter_covers_the_hidden_key_column(self):
+        tr, target = transcript(), self.dir / "h.xlsx"
+        write(target, tr, analyse(tr, load_lexicon()), {"lexicon_file": "x", "lexicon_sha256": "0" * 64})
+        self.assertTrue(load_workbook(target)[SHEET_REVIEW].auto_filter.ref.startswith("A1:K"))
 
 
 class ExcelTests(Temp):

@@ -15,6 +15,7 @@ class RunControl:
         self._running.set()
         self.on_progress = on_progress or (lambda frac, label: None)
         self.on_log = on_log or print
+        self.record = None  # run_log.json of the recording being processed
 
     def stop(self) -> None:
         self._stop.set()

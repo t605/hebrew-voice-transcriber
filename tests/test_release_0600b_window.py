@@ -40,7 +40,7 @@ class StartWarningTests(unittest.TestCase):
 
     def test_nothing_to_confirm_by_default(self):
         self.assertEqual(logic.start_warnings(Settings(), 1), [])
-        self.assertEqual(logic.start_warnings(Settings(num_speakers=2, speaker_names=["Jane Doe"]), 1), [])
+        self.assertEqual(logic.start_warnings(Settings(mode="call", num_speakers=2, speaker_names=["Jane Doe"]), 1), [])
 
     def test_a_name_that_will_label_the_text_is_named(self):
         text = self.warnings(speaker_names=["Jane Doe"])
@@ -228,7 +228,7 @@ class DownloadChoiceTests(WindowBase):
         with mock.patch.object(logic, "free_gb", return_value=0.5):
             seen = self.download(None, ["ivrit-ai/whisper-large-v3-turbo-ct2"])
         self.assertEqual(seen, [])
-        self.assertEqual(self.asked[-1][0], "Not enough disk space")
+        self.assertEqual(self.asked[-1][0], "Low disk space")
 
     def test_the_terms_window_can_be_followed(self):
         """M38, M39, M40."""
@@ -302,6 +302,28 @@ class NameSourceTests(WindowBase):
 
     def test_an_unchanged_name_keeps_its_source(self):
         self.assertEqual(self.export_with({"SPEAKER_00": "Jane Doe"}), "settings")
+
+
+class CloseRecordTests(WindowBase):
+    """N-H6: closing during a long step left the record at "running"."""
+
+    def test_closing_marks_the_record_as_stopped(self):
+        record = self.dir / "run_log.json"
+        record.write_text('{"status": "running", "sha256": "x"}', encoding="utf-8")
+
+        class Alive:
+            def is_alive(self):
+                return True
+
+            def join(self, timeout=None):
+                pass
+        self.win.worker, self.win.control = Alive(), RunControl()
+        self.win.control.record = record
+        self.win.ask = lambda title, text: True
+        self.win.close()
+        data = json.loads(record.read_text(encoding="utf-8"))
+        self.assertEqual((data["status"], data["sha256"]), ("stopped", "x"))
+        self.win.worker = None
 
 
 class OutputListTests(WindowBase):

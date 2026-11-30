@@ -25,7 +25,7 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 from . import __version__
 from .hostility import SEVERITY_LABELS, TurnResult
 from .model import Transcript, Turn
-from .util import atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
+from .util import HEBREW_RUN, atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
 
 SHEET_REVIEW = "סקירה"
 SHEET_LIST = "רשימה"
@@ -164,7 +164,7 @@ def write(path: str | Path, tr: Transcript, results: list[TurnResult], lexicon_i
             flagged_rows.append((row, turn, res))
 
     last = max(len(tr.turns) + 1, 1)
-    ws.auto_filter.ref = f"A1:J{last}"
+    ws.auto_filter.ref = f"A1:K{last}"  # K = hidden row key: it is sorted with its row
     ws.page_setup.orientation = "landscape"
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -231,13 +231,16 @@ def _write_help(wb: Workbook, tr: Transcript, counts: dict, lexicon_info: dict) 
     ws.sheet_view.rightToLeft = True
     ws.column_dimensions["A"].width = 120
     m = tr.meta
+    # the name has a left-to-right cell of its own; the mark keeps date before time after a Hebrew word
+    name = HEBREW_RUN.sub("\\1\u200e", str(m.get("source_file", "")))
     lines = [
         ("ניתוח עוינות — פרשנות, נפרדת מהתמליל", True),
         ("קובץ זה הוא ניתוח אוטומטי לפי רשימת מילים. הוא אינו חלק מהתמליל ואינו משנה אותו. "
          "הסימון מציין שנמצאה מילה או ביטוי מהרשימה, ואינו קביעה לגבי כוונת הדובר.", False),
         ("אותם כללים בדיוק הופעלו על כל הדוברים.", False),
         ("", False),
-        (f"קובץ מקור: {m.get('source_file', '')}", False),
+        ("קובץ מקור:", False),
+        (name, False),
         (f"SHA-256: {m.get('sha256', '')}", False),
         (f"רשימת מילים: {lexicon_info.get('lexicon_file', '')} (SHA-256 {lexicon_info.get('lexicon_sha256', '')[:16]}...)", False),
         (f"נמצאו: איום {counts['threat']} · עלבון / השפלה {counts['insult']} · לחץ / עוינות {counts['pressure']} שורות", False),
@@ -265,4 +268,4 @@ def _write_help(wb: Workbook, tr: Transcript, counts: dict, lexicon_info: dict) 
     for i, (text, bold) in enumerate(lines, 1):
         c = ws.cell(row=i, column=1, value=text)
         c.font = Font(bold=bold, size=12 if bold else 11)
-        c.alignment = _RTL
+        c.alignment = _LTR if text == name else _RTL

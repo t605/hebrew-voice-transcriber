@@ -83,6 +83,57 @@ class ForeignRuleTests(unittest.TestCase):
         self.assertTrue(merge.is_foreign("Я тебе перезвоню"))
 
 
+class MergeSecondRoundTests(unittest.TestCase):
+    """Second release test, 2026-11-30: N-H2, N-H3, N-H4, N-M1, N-M2, N-M3."""
+
+    def test_a_long_russian_word_does_not_take_over_a_hebrew_sentence(self):
+        self.assertFalse(merge.is_foreign("לא זה לא Здравствуйте"))
+        self.assertTrue(merge.is_foreign("Я тебе перезвоню ב"))
+
+    def test_one_hebrew_letter_does_not_hide_an_english_sentence(self):
+        self.assertTrue(merge.is_foreign("please call me tomorrow ב"))
+        self.assertFalse(merge.is_foreign("זה PowerShell Administrator Configuration"))
+
+    def test_left_out_hebrew_words_are_shown_beside_the_flag_never_in_the_text(self):
+        hebrew = pass_result([seg(5.0, [("אאא", .4, .9), ("בבב", .4, .9)])])
+        general = pass_result([seg(5.0, [("Ты", .4, .9), ("придёшь", .4, .9)])], "general", None)
+        diar = None
+        tr = pipeline.build_transcript({"source_file": "a.ogg", "sha256": "0" * 64}, [hebrew, general], diar,
+                                       [(5.0, 5.8)], Settings(), merge_glossary())
+        self.assertEqual(" ".join(t.text for t in tr.turns), "Ты придёшь")
+        flag = next(f for f in tr.flags if f.kind == "foreign")
+        self.assertIn("אאא", flag.alternative)
+        self.assertIn("בבב", flag.alternative)
+
+    def test_a_number_written_in_two_pieces_is_kept_whole(self):
+        def number(start):
+            s = seg(start, [("3", .3, .9), ("x", .3, .9)])
+            s["words"][1]["text"] = ",000"
+            s["text"] = " 3,000"
+            return s
+        hebrew = pass_result([number(4.8)])                                   # ",000" lies in the Russian words
+        general = pass_result([seg(5.1, [("Да", .5, .9)])], "general", None)
+        out = merge.merge_by_language(hebrew, general)
+        self.assertIn(" 3,000", [s["text"] for s in out["segments"]])
+        main = pass_result([seg(4.0, [("כן", .4, .9)])])
+        backup = pass_result([seg(4.0, [("כן", .4, .9)]), number(5.2)], "backup")
+        filled = merge.fill_from_backup(main, backup, min_words=2, near_s=1.0)
+        text = "".join(s["text"] for s in filled["segments"])
+        self.assertNotIn("כן,000", text.replace(" ", ""))
+
+    def test_one_written_number_has_one_speaker(self):
+        words = merge.words_from_pass(pass_result([seg(0.0, [("3", .5, .9), ("x", .5, .9)])]))
+        words[1].text = ",000"
+        merge.assign_speakers(words, [(0.0, 0.5, "A"), (0.5, 1.0, "B")], [(0.0, 0.5, "A"), (0.5, 1.0, "B")])
+        self.assertEqual([w.speaker for w in words], ["A", "A"])
+        self.assertTrue(words[1].overlap)
+
+
+def merge_glossary():
+    from transcriber.lexicon import Glossary
+    return Glossary()
+
+
 class ReaderCommandTests(Temp):
     def command(self, name):
         command = audio.ffmpeg_command(Path("ffmpeg.exe"), self.dir / name, 16000)
@@ -99,7 +150,8 @@ class ReaderCommandTests(Temp):
     def test_gaps_in_the_time_stamps_are_filled_with_silence(self):
         """H3."""
         _, after = self.command("call.m4a")
-        self.assertEqual(after[after.index("-af") + 1], "aresample=async=1")  # no first_pts: same samples as PyAV
+        chain = after[after.index("-af") + 1]
+        self.assertTrue(chain.startswith("asetpts=") and chain.endswith(",aresample=async=1"))  # no first_pts
         _, after = self.command("old.amr")
         self.assertNotIn("-af", after)
 
@@ -193,6 +245,29 @@ class DamagedAudioTests(RealReader):
 
     def test_aiff_can_still_be_read(self):
         self.assertEqual(self.read(self.long("a.aiff"))[1], [])
+
+    def test_time_stamps_that_step_back_cut_nothing(self):
+        """N-H1: in a joined file the gap filter dropped the sound whose time stamps started again."""
+        for name, options in (("a.flac", ()), ("a.mka", ("-c:a", "libopus"))):
+            with self.subTest(name):
+                part = self.long(name, *options)
+                if name.endswith(".flac"):
+                    joined = self.dir / "joined.flac"
+                    joined.write_bytes(part.read_bytes() * 2)
+                else:
+                    import subprocess
+                    listing = self.dir / "list.txt"
+                    listing.write_text(f"file '{part.name}'\nfile '{part.name}'\n", encoding="utf-8")
+                    joined = self.dir / "joined.mka"
+                    # the second part keeps its own time stamps, which start again at zero
+                    subprocess.run([str(self.exe), "-v", "error", "-nostdin", "-i", str(part), "-i", str(part),
+                                    "-filter_complex", "[0:a][1:a]concat=n=2:v=0:a=1[a0];"
+                                    "[a0]asetpts='if(gte(T,8),PTS-8/TB,PTS)'[a]", "-map", "[a]", "-c:a",
+                                    "libopus", str(joined)], check=True, capture_output=True)
+                seconds, codes = self.read(joined)
+                self.assertGreater(seconds, 15.8)
+                if name.endswith(".flac"):
+                    self.assertTrue(codes, "no warning for a joined file")
 
     def test_a_second_sound_track_is_reported(self):
         path = self.long("two.m4a", "-i", str(self.dir / "long.wav"), "-map", "0:a", "-map", "1:a", "-c:a", "aac")
@@ -391,6 +466,37 @@ class TokenOnlyForTheGatedModelTests(unittest.TestCase):
                 mock.patch.object(modelstore, "_complete", return_value=True):
             modelstore.download(DIARIZATION_MODEL, token="hf_typed", log=lambda m: None)
         self.assertEqual(seen, [(DIARIZATION_MODEL, "hf_typed")])
+
+
+class PinnedModelVersionTests(unittest.TestCase):
+    """M2: every PC gets the model versions the program was tested with, not whatever is newest."""
+
+    def used(self):
+        from transcriber.modelstore import repo_of
+        specs = [p for mode in ("two-pass", "call", "hebrew", "general") for p in Settings(mode=mode).passes()]
+        return {repo_of(p.model) for p in specs} | {DIARIZATION_MODEL}
+
+    def test_every_offered_model_has_a_full_commit_id(self):
+        from transcriber.config import MODEL_REVISIONS
+        self.assertLessEqual(self.used(), set(MODEL_REVISIONS))
+        for revision in MODEL_REVISIONS.values():
+            self.assertRegex(revision, r"^[0-9a-f]{40}$")
+
+    def test_downloading_and_looking_up_ask_for_that_version(self):
+        from transcriber import modelstore
+        from transcriber.config import MODEL_REVISIONS
+        seen = []
+        with mock.patch("faster_whisper.utils.download_model",
+                        lambda repo, revision=None, **kw: seen.append((repo, revision)) or "x"), \
+                mock.patch("huggingface_hub.snapshot_download",
+                           lambda repo, revision=None, **kw: seen.append((repo, revision)) or "x"), \
+                mock.patch.object(modelstore, "_complete", return_value=True):
+            for repo in sorted(self.used()):
+                modelstore.download(repo, token="hf_x", log=lambda m: None)
+                modelstore.local_path(repo)
+        self.assertEqual(len(seen), 2 * len(self.used()))
+        for repo, revision in seen:
+            self.assertEqual(revision, MODEL_REVISIONS[repo], repo)
 
 
 if __name__ == "__main__":

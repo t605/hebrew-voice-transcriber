@@ -15,6 +15,17 @@ MODELS = {
 }
 DIARIZATION_MODEL = "pyannote/speaker-diarization-community-1"
 
+# The exact model versions this program was tested with: these are downloaded and used, not whatever is
+# newest on the website (a changed model changes the transcript, and a speaker model can run code when it is
+# loaded). To move to a newer version: change it here, download it, and repeat the real-recording check.
+# Checked on huggingface.co on 2026-11-30: each was then also the newest version.
+MODEL_REVISIONS = {
+    "ivrit-ai/whisper-large-v3-turbo-ct2": "72ad623a37947395efcc3933132353790e5a12f5",
+    "ivrit-ai/whisper-large-v3-ct2": "e9ed4a4a98d761b0f617d668303de2c514236c66",
+    "Systran/faster-whisper-large-v3": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+    DIARIZATION_MODEL: "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+}
+
 SAMPLE_RATE = 16000
 
 
