@@ -1,6 +1,9 @@
 """Combine engine words, speaker turns and speech regions into transcript turns."""
 
+import re
+
 from .model import Turn, Word
+from .util import script_of
 
 Span = tuple[float, float, str]  # (start, end, speaker)
 
@@ -19,30 +22,61 @@ def words_from_pass(pass_result: dict) -> list[Word]:
 
 
 MIN_ENGLISH_WORDS = 2
+FOREIGN_BRIDGE_S = 1.0  # words of one foreign segment closer than this belong to one foreign passage
+_HEBREW_LETTER = re.compile("[\u05d0-\u05ea]")
 
 
 def is_foreign(text: str) -> bool:
-    """A segment the general model wrote in Cyrillic (Russian) or in Latin letters with at least
-    MIN_ENGLISH_WORDS words (English). A lone Latin word is normally a technical term inside Hebrew
-    speech ("PowerShell", "4K"), which the Hebrew model already writes well, so it stays Hebrew."""
-    from .util import script_of
+    """A segment the general model wrote in Cyrillic (Russian), or in Latin letters with at least
+    MIN_ENGLISH_WORDS Latin words and no Hebrew letter at all (English). Technical terms inside Hebrew
+    speech ("PowerShell", "ב-Configuration") stay Hebrew: the Hebrew model already writes them well."""
     sc = script_of(text)
-    return sc == "ru" or (sc == "en" and len(text.split()) >= MIN_ENGLISH_WORDS)
+    if sc != "en":
+        return sc == "ru"
+    return (not _HEBREW_LETTER.search(text)
+            and sum(script_of(t) == "en" for t in text.split()) >= MIN_ENGLISH_WORDS)
+
+
+def _foreign_spans(segments: list[dict]) -> list[list[float]]:
+    """Where the foreign WORDS are (an engine segment's own times can reach far beyond its words). Short
+    pauses are joined only inside one segment: between two foreign segments there may be a Hebrew word."""
+    spans: list[list[float]] = []
+    for segment in segments:
+        own: list[list[float]] = []
+        for a, b in sorted((w["start"], w["end"]) for w in (segment.get("words") or [segment])):
+            if own and a - own[-1][1] <= FOREIGN_BRIDGE_S:
+                own[-1][1] = max(own[-1][1], b)
+            else:
+                own.append([a, b])
+        spans += own
+    return spans
 
 
 def merge_by_language(hebrew_pass: dict, general_pass: dict) -> dict:
     """Main text for two-pass mode: the Hebrew model is forced to Hebrew, so for Russian or English
     speech it writes meaningless Hebrew letters. Wherever the general model wrote a foreign segment
-    (see is_foreign), that segment is used instead; Hebrew-model segments whose midpoint falls inside
-    it are dropped. Every segment keeps a "source" field so the document can say which model wrote
-    what, and the flags can mark foreign passages "listen carefully" (no second model checks them)."""
+    (see is_foreign), that segment is used instead. Only the Hebrew-model WORDS whose midpoint falls
+    inside the foreign words are left out; every other word stays, even in the same engine segment.
+    A Hebrew segment without word times is kept whole (twice is better than lost). Every segment keeps
+    a "source" field so the document can say which model wrote what, and the flags can mark foreign
+    passages "listen carefully" (no second model checks them)."""
     foreign = [s for s in general_pass["segments"] if is_foreign(s["text"])]
+    spans = _foreign_spans(foreign)
 
-    def in_foreign(seg) -> bool:
-        mid = (seg["start"] + seg["end"]) / 2
-        return any(r["start"] <= mid <= r["end"] for r in foreign)
+    def outside(word) -> bool:
+        mid = (word["start"] + word["end"]) / 2
+        return not any(a <= mid <= b for a, b in spans)
 
-    segs = [{**s, "source": s.get("source", "hebrew")} for s in hebrew_pass["segments"] if not in_foreign(s)]
+    segs = []
+    for s in hebrew_pass["segments"]:
+        s = {**s, "source": s.get("source", "hebrew")}
+        words = s.get("words") or []
+        kept = [w for w in words if outside(w)]
+        if len(kept) == len(words):
+            segs.append(s)
+        elif kept:
+            segs.append({**s, "words": kept, "text": "".join(w["text"] for w in kept),
+                         "start": kept[0]["start"], "end": kept[-1]["end"]})
     segs += [{**s, "source": "general"} for s in foreign]
     segs.sort(key=lambda s: (s["start"], s["end"]))
     return {**hebrew_pass, "pass": "merged", "segments": segs,

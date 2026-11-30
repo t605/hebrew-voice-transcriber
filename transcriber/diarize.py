@@ -1,6 +1,7 @@
 """Speaker separation with pyannote, fully offline (model loaded from the local cache)."""
 
 import time
+from pathlib import Path
 
 from .config import DIARIZATION_MODEL, SAMPLE_RATE
 from .control import RunControl
@@ -42,5 +43,6 @@ def run(audio, num_speakers: int | None, control: RunControl, span: tuple[float,
     out = pipe({"waveform": waveform, "sample_rate": SAMPLE_RATE}, hook=hook, **kwargs)
     full = getattr(out, "speaker_diarization", out)
     exclusive = getattr(out, "exclusive_speaker_diarization", None)
-    return {"model": DIARIZATION_MODEL, "seconds": round(time.time() - t0, 1),
+    return {"model": DIARIZATION_MODEL, "revision": Path(local_path(DIARIZATION_MODEL) or "").name,
+            "seconds": round(time.time() - t0, 1),
             "turns": _spans(full), "exclusive": _spans(exclusive) if exclusive is not None else []}

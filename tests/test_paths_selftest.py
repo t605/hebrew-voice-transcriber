@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -24,9 +25,13 @@ class PathTests(unittest.TestCase):
 
 class SelfTestTests(unittest.TestCase):
     def test_passes_in_a_working_environment(self):
+        # In its own process: it loads torch and the speaker library, whose background threads can crash the
+        # test run when Python shuts down. os._exit ends that process right after the report is written.
+        program = "import os, sys; from transcriber import selftest; os._exit(selftest.main([sys.argv[1]]))"
         with tempfile.TemporaryDirectory() as t:
             report = Path(t) / "report.json"
-            code = selftest.main([str(report)])
+            code = subprocess.run([sys.executable, "-W", "ignore", "-c", program, str(report)], cwd=ROOT,
+                                  capture_output=True, timeout=300).returncode
             data = json.loads(report.read_text(encoding="utf-8"))
             self.assertEqual(code, 0, data)
             self.assertTrue(data["ok"], data)
@@ -35,7 +40,8 @@ class SelfTestTests(unittest.TestCase):
     def test_a_failing_check_is_reported(self):
         def boom():
             raise ImportError("missing dll")
-        with tempfile.TemporaryDirectory() as t, mock.patch.dict(selftest.CHECKS, {"files": boom}):
+        checks = {"files": boom, "window": lambda: None}  # the real checks would load torch into this process
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(selftest.CHECKS, checks, clear=True):
             report = Path(t) / "report.json"
             self.assertEqual(selftest.main([str(report)]), 1)
             data = json.loads(report.read_text(encoding="utf-8"))

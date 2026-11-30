@@ -15,7 +15,7 @@
 # - A line starting with  re:  is a regular expression (for advanced users).
 # - Lines starting with # are comments.
 #
-# The same list is applied to BOTH speakers.
+# The same list is applied to ALL speakers.
 # Hebrew terms without a mark come from the WhatsApp Chat Report list (already in use).
 # Lines under "# NEW - please check" are a first draft: delete what does not fit, add what is missing.
 

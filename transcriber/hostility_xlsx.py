@@ -25,7 +25,7 @@ from openpyxl.worksheet.hyperlink import Hyperlink
 from . import __version__
 from .hostility import SEVERITY_LABELS, TurnResult
 from .model import Transcript, Turn
-from .util import atomic_save, fmt_range, fmt_ts, free_path, script_of
+from .util import atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
 
 SHEET_REVIEW = "סקירה"
 SHEET_LIST = "רשימה"
@@ -145,7 +145,7 @@ def write(path: str | Path, tr: Transcript, results: list[TurnResult], lexicon_i
             C_RELIABLE: res.reliability if res.severity else "", C_MANUAL: manual, C_NOTES: notes, C_KEY: key,
         }
         level = LABEL_TO_LEVEL.get(manual, res.severity) if manual else res.severity
-        ltr_text = script_of(turn.text) in ("ru", "en")
+        ltr_text = not is_hebrew_line(turn.text)
         for col in range(1, N_COLS + 1):
             c = ws.cell(row=row, column=col, value=values.get(col))
             if col == C_KEY:
@@ -216,7 +216,7 @@ def _write_list(wb: Workbook, tr: Transcript, flagged: list[tuple[int, Turn, Tur
             c = ws.cell(row=r, column=col, value=v)
             c.border = _BORDER
             c.alignment = _CENTER if col in (1, 2, 7) else (
-                _LTR if col == 5 and script_of(turn.text) in ("ru", "en") else _RTL)
+                _LTR if col == 5 and not is_hebrew_line(turn.text) else _RTL)
             if col in (4, 5):
                 c.fill = PatternFill("solid", fgColor=FILLS[res.severity])
         link = ws.cell(row=r, column=7)
@@ -235,7 +235,7 @@ def _write_help(wb: Workbook, tr: Transcript, counts: dict, lexicon_info: dict) 
         ("ניתוח עוינות — פרשנות, נפרדת מהתמליל", True),
         ("קובץ זה הוא ניתוח אוטומטי לפי רשימת מילים. הוא אינו חלק מהתמליל ואינו משנה אותו. "
          "הסימון מציין שנמצאה מילה או ביטוי מהרשימה, ואינו קביעה לגבי כוונת הדובר.", False),
-        ("אותם כללים בדיוק הופעלו על שני הדוברים.", False),
+        ("אותם כללים בדיוק הופעלו על כל הדוברים.", False),
         ("", False),
         (f"קובץ מקור: {m.get('source_file', '')}", False),
         (f"SHA-256: {m.get('sha256', '')}", False),

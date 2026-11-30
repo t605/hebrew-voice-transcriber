@@ -108,7 +108,7 @@ QLabel#title {{ font-size: 28px; font-weight: 700; }}
 QLabel#subtitle {{ color: {TEXT2}; border-left: 1px solid {BORDER}; padding-left: 14px; }}
 QLabel#cardTitle {{ font-size: 16px; font-weight: 700; }}
 QLabel#field {{ font-weight: 600; }}
-QLabel#hint, QLabel#version, QLabel#progressText {{ color: {TEXT2}; font-size: 12px; }}
+QLabel#hint, QLabel#version, QLabel#progressText {{ color: {TEXT2}; font-size: 13px; }}
 QLabel#footer {{ color: {TEXT2}; }}
 QLabel#notice {{ background: #33290F; border: 1px solid #E0B04A; border-radius: 6px; color: #F2CE7E;
     padding: 8px 10px; }}
@@ -145,7 +145,10 @@ QDialog QPushButton {{ min-width: 90px; }}
 QDialog QPushButton:default {{ background: {ACCENT}; color: {MAIN}; border-color: #A9C6FF; }}
 QPushButton:focus, QPushButton#start:focus, QPushButton#stop:focus, QPushButton#browse:focus,
 QPushButton#big:focus, QPushButton#export:focus, QPushButton#open:focus {{ border: 3px solid {TEXT}; }}
-QPushButton:disabled, QPushButton#start:disabled, QPushButton#stop:disabled, QPushButton#browse:disabled {{
+QPushButton#start:focus, QPushButton#export:focus, QDialog QPushButton:default:focus {{
+        border: 3px dashed {MAIN}; }}
+QPushButton:disabled, QPushButton#start:disabled, QPushButton#stop:disabled, QPushButton#browse:disabled,
+QPushButton#export:disabled, QPushButton#open:disabled, QPushButton#big:disabled {{
         background: {OFF_FILL}; border: 1px dashed {OFF_BORDER}; color: {OFF_TEXT}; }}
 QLineEdit:disabled, QComboBox:disabled {{ background: {OFF_FILL}; border-color: {OFF_BORDER}; color: {OFF_TEXT}; }}
 

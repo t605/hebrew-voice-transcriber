@@ -9,7 +9,7 @@ ending matched automatically, `re:` lines for regular expressions. Differences h
   a hostile word the engine was unsure about is marked "not verified".
 
 This is interpretation. It is written only to its own Excel file and never alters the transcript.
-Both speakers are scored by exactly the same rules.
+All speakers are scored by exactly the same rules.
 """
 
 from __future__ import annotations

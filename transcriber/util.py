@@ -39,6 +39,16 @@ def script_of(text: str) -> str:
     return best if counts[best] else ""
 
 
+def is_hebrew_line(text: str) -> bool:
+    """Reading direction of a line in the Hebrew documents. A line with a Hebrew word stays right-to-left,
+    also with long English terms in it, unless its Russian words outnumber the Hebrew ones. A line
+    without letters (a number, "inaudible") follows the document; Russian or English alone is left-to-right."""
+    scripts = [script_of(word) for word in text.split()]
+    if _HEBREW.search(text):
+        return scripts.count("ru") <= max(1, scripts.count("he"))
+    return not any(scripts)
+
+
 def normalize(token: str) -> str:
     """Comparison form of a word: no niqqud, no edge punctuation, lower case, ё→е, final letters kept."""
     t = unicodedata.normalize("NFC", token.strip())

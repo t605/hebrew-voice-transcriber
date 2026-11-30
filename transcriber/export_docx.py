@@ -13,7 +13,7 @@ from docx.shared import Pt, RGBColor
 from . import __version__
 from .compare import RUSSIAN_HEARD
 from .model import PRIORITY_ORDER, Flag, Transcript
-from .util import atomic_save, fmt_range, fmt_ts, free_path, script_of
+from .util import atomic_save, fmt_range, fmt_ts, free_path, is_hebrew_line, script_of
 
 FONT = "Arial"  # covers Hebrew, Cyrillic and Latin
 SHADE = {"high": "FFB3B3", "medium": "FFD699", "low": "FFF59D"}
@@ -105,14 +105,9 @@ _TBLPR_ORDER = ["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBa
                 "tblLayout", "tblCellMar", "tblLook"]
 
 
-def _hebrew_side(text: str) -> bool:
-    """The document is Hebrew: text without letters (times, numbers) follows it right-to-left."""
-    return script_of(text) in ("he", "")
-
-
 def _para(doc, text: str, style=None, **kw):
     p = doc.add_paragraph(style=style)
-    _set_rtl(p, _hebrew_side(text))
+    _set_rtl(p, is_hebrew_line(text))
     _run(p, text, **kw)
     return p
 
@@ -127,9 +122,11 @@ def _heading(doc, text: str, level: int):
     return h
 
 
-def _cell(cell, text: str, bold=False, size=9, shade=None):
+def _cell(cell, text: str, bold=False, size=9, shade=None, rtl=None):
+    """rtl=True for the tool's own Hebrew sentences, which stay right-to-left even when they quote a long
+    Russian or English text."""
     p = cell.paragraphs[0]
-    _set_rtl(p, _hebrew_side(text))
+    _set_rtl(p, is_hebrew_line(text) if rtl is None else rtl)
     _run(p, text, bold=bold, size=size, shade=shade)
 
 
@@ -140,7 +137,8 @@ def _new_table(doc, rows: int, cols: int):
     return table
 
 
-def _table(doc, headers: list[str], rows: list[list[str]], shades: list[str | None] | None = None):
+def _table(doc, headers: list[str], rows: list[list[str]], shades: list[str | None] | None = None,
+           hebrew: tuple[int, ...] = ()):
     table = _new_table(doc, 1, len(headers))
     for c, h in zip(table.rows[0].cells, headers):
         _cell(c, h, bold=True)
@@ -148,7 +146,7 @@ def _table(doc, headers: list[str], rows: list[list[str]], shades: list[str | No
     for i, row in enumerate(rows):
         cells = table.add_row().cells
         for j, (c, v) in enumerate(zip(cells, row)):
-            _cell(c, v, shade=(shades[i] if shades and j == 0 else None))
+            _cell(c, v, shade=(shades[i] if shades and j == 0 else None), rtl=True if j in hebrew else None)
     return table
 
 
@@ -179,8 +177,13 @@ def _source_note(m: dict) -> str:
 def _speaker_rows(tr: Transcript) -> list[tuple[str, str]]:
     m = tr.meta
     if m.get("num_speakers") == 1:
-        names = ("נקבע בהגדרות: " + ", ".join(tr.speaker_names.values())) if tr.speaker_names \
-            else "תווית ניטרלית (דובר 1)"
+        given = ", ".join(tr.speaker_names.values())
+        if not given:
+            names = "תווית ניטרלית (דובר 1)"
+        elif m.get("speaker_names_source") == "settings":
+            names = "נקבע בהגדרות: " + given
+        else:
+            names = "הוקצו ידנית על ידי המשתמש: " + given
         return [("הפרדת דוברים", "לא בוצעה: לפי ההגדרות יש דובר אחד בהקלטה"), ("שמות הדוברים", names)]
     named = any(tr.speaker_names.values())
     return [("הפרדת דוברים", (m.get("diarization") or {}).get("model", "לא בוצעה")),
@@ -192,7 +195,10 @@ UNCERTAIN_KINDS = {"low_confidence", "disagreement", "hallucination", "inaudible
                    "difficult", "repetition"}
 LINE_TAG_KINDS = ("foreign", "difficult")   # one red tag per line instead of colour on every word
 HIGHLIGHT_NOTE = {
-    "legal": "סקירה משפטית: מסומנת כל מילה שטעות בה עלולה לשנות את המשמעות",
+    "legal": "סקירה משפטית: מסומנים הסוגים האלה: מילים דומות בצליל, שלילות, מספרים וסכומים, תאריכים "
+             "ושעות, מונחים כספיים ומשפטיים, שמות מהרשימה, ביטחון נמוך, אי-התאמה בין המעברים, החלפת שפה, "
+             "וכן קטעים שבהם שיוך הדובר, השפה או הטקסט עצמו אינם ודאיים. גם מילים שאינן מסומנות עלולות "
+             "להיות שגויות",
     "clean": "קריאה נקייה: מסומנים בטקסט רק מקומות לא ודאיים; כל הסימונים מופיעים בדוח האימות",
 }
 
@@ -201,12 +207,35 @@ def shown_flags(tr: Transcript, highlight: str) -> list[Flag]:
     return list(tr.flags) if highlight == "legal" else [f for f in tr.flags if f.kind in UNCERTAIN_KINDS]
 
 
+# shown in red under the title when something is wrong with the recording itself
+WARNING_HE = {
+    "damaged": "מפענח הקול דיווח על שגיאות: ייתכן שהקובץ פגום וחלק מהדיבור חסר.",
+    "short": "פוענח פחות קול מהאורך הרשום בקובץ: ייתכן שחלק מההקלטה חסר.",
+    "ogg": "מבנה הקובץ אינו שלם: ייתכן שחלק מההקלטה חסר או לא נקרא.",
+    "streams": "בקובץ כמה ערוצי קול: תומלל רק הראשון.",
+    "source_changed": "קובץ המקור השתנה בזמן העיבוד: טביעת האצבע שבמסמך היא של הקובץ לפני השינוי.",
+}
+COMPARE_LENGTH = "יש להשוות את משך ההקלטה ואת הזמנים לנגן."
+
+
+def _warnings(doc, m: dict) -> None:
+    codes = list(dict.fromkeys(w["code"] for w in m.get("audio_warnings") or []))
+    if m.get("source_changed"):
+        codes.append("source_changed")
+    for code in codes:
+        text = "אזהרה: " + WARNING_HE.get(code, WARNING_HE["damaged"])
+        if code != "source_changed":
+            text += " " + COMPARE_LENGTH
+        _para(doc, text, bold=True, size=11, color="C00000")
+
+
 # ---------------------------------------------------------------- document parts
 def _header(doc, tr: Transcript, highlight: str) -> None:
     m = tr.meta
     _heading(doc, "תמליל הקלטה — תמליל עבודה", 0)
     _para(doc, "תמליל עבודה שהופק אוטומטית. יש לאמת אותו מול ההקלטה המקורית, שהיא המקור המחייב. "
                "אין זה תמליל מאושר.", italic=True, size=10, color="C00000")
+    _warnings(doc, m)
     passes = ", ".join(f"{x['pass']}: {x['model']} ({x['options']['language'] or 'auto'})"
                        for x in m.get("passes", []))
     rows = [
@@ -236,8 +265,8 @@ def _header(doc, tr: Transcript, highlight: str) -> None:
     for pri in ("high", "medium", "low"):
         _run(p, f" {PRIORITY[pri]} ", shade=SHADE[pri])
         _run(p, " ", rtl=True)
-    note = "מספרי הסימון מופיעים אחרי המילים המסומנות, כך: [n]. סימון פירושו 'יש להאזין כאן', " \
-           "ואינו קביעה לגבי כוונת הדובר."
+    note = "מספרי הסימון מופיעים אחרי המילים המסומנות, כך: [n]. כוכבית אחרי מספר (*) פירושה עדיפות " \
+           "גבוהה. סימון פירושו 'יש להאזין כאן', ואינו קביעה לגבי כוונת הדובר."
     if highlight == "clean":
         note += " בתצוגה זו מסומנים בטקסט רק מקומות לא ודאיים; מספרים, שלילות ומילים דומות בצליל מופיעים בדוח האימות (סעיף 4)."
     _para(doc, note, size=9, italic=True)
@@ -252,7 +281,7 @@ def _word_end(turn, wi: int) -> int:
 
 
 def _transcript(doc, tr: Transcript, highlight: str) -> None:
-    _heading(doc, "1. תמליל נאמן", 1)
+    _heading(doc, "1. תמלול אוטומטי (כפי שהפיק מנוע הזיהוי, ללא עריכה)", 1)
     by_word: dict[tuple[int, int], list[Flag]] = {}
     ends: dict[tuple[int, int], list[int]] = {}
     turn_level: dict[int, list[Flag]] = {}
@@ -271,11 +300,15 @@ def _transcript(doc, tr: Transcript, highlight: str) -> None:
         if f.id not in ends.setdefault(key, []):
             ends[key].append(f.id)
     shown_turns = {f.turn for f in shown}
+    high = {f.id for f in shown if f.priority == "high"}
+
+    def numbers(ids) -> str:  # a star marks high priority for readers who cannot see the colour
+        return "[" + ",".join(f"{i}*" if i in high else str(i) for i in ids) + "]"
 
     for ti, turn in enumerate(tr.turns):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(4)
-        rtl = script_of(turn.text) == "he"
+        rtl = is_hebrew_line(turn.text)
         _set_rtl(p, rtl)
         # In a Hebrew paragraph the timestamp, name, flag numbers and status are marked right-to-left
         # so Word keeps them in reading order instead of grouping them into one left-to-right block.
@@ -290,15 +323,14 @@ def _transcript(doc, tr: Transcript, highlight: str) -> None:
             label = "קטע קשה" if kind == "difficult" else \
                 {"ru": "רוסית", "en": "אנגלית"}.get(script_of(turn.text), "שפה זרה")
             _run(p, f"{label}: להאזין בקפידה", bold=True, shade=SHADE["high"], rtl=side)   # no brackets: they flip
-            _run(p, f"[{','.join(map(str, line_tags[ti][kind]))}]", superscript=True, size=8,
-                 color="C00000", rtl=side)
+            _run(p, numbers(line_tags[ti][kind]), superscript=True, size=10, color="C00000", rtl=side)
             _run(p, " ", rtl=side)
         if turn.inaudible:
-            ids = ",".join(str(f.id) for f in turn_level.get(ti, []))
+            ids = [f.id for f in turn_level.get(ti, [])]
             _run(p, f"[לא נשמע {fmt_range(turn.start, turn.end)}]", italic=True,
                  shade=SHADE["medium"], rtl=side)
             if ids:
-                _run(p, f"[{ids}]", superscript=True, size=9, color="C00000", rtl=side)
+                _run(p, numbers(ids), superscript=True, size=10, color="C00000", rtl=side)
             continue
         for wi, w in enumerate(turn.words):
             fl = by_word.get((ti, wi), [])
@@ -306,11 +338,11 @@ def _transcript(doc, tr: Transcript, highlight: str) -> None:
             _run(p, w.text if wi else w.text.lstrip(), shade=shade)
             if (ti, wi) in ends:
                 # the number follows the direction of its word, so it never splits a Russian phrase
-                _run(p, f"[{','.join(map(str, ends[(ti, wi)]))}]", superscript=True, size=8,
+                _run(p, numbers(ends[(ti, wi)]), superscript=True, size=10,
                      color="C00000", rtl=rtl and script_of(w.text) != "ru" and script_of(w.text) != "en")
         # in clean reading, a line only gets a status when something in it is actually uncertain
         if turn.status != "clear" and (highlight == "legal" or ti in shown_turns):
-            _run(p, f"  ({STATUS[turn.status]})", italic=True, size=8, color="808080", rtl=side)
+            _run(p, f"  ({STATUS[turn.status]})", italic=True, size=9.5, color="595959", rtl=side)
 
 
 def _flag_row(tr: Transcript, f: Flag) -> list[str]:
@@ -323,10 +355,10 @@ def _unclear(doc, tr: Transcript) -> None:
     if not fl:
         _para(doc, "הכלי לא איתר קטעים כאלה. עדיין יש לאמת את התמליל כולו.")
         return
-    rows = [_flag_row(tr, f) + [LANG_NAME[script_of(f.text or f.alternative)], f.text or "-",
-                                f.alternative or "-", f.reason] for f in fl]
-    _table(doc, ["#", "זמן", "דובר", "שפה", "כפי שתומלל", "חלופה אפשרית", "סיבה"],
-           rows, [SHADE[f.priority] for f in fl])
+    rows = [_flag_row(tr, f) + [PRIORITY[f.priority], LANG_NAME[script_of(f.text or f.alternative)],
+                                f.text or "-", f.alternative or "-", f.reason] for f in fl]
+    _table(doc, ["#", "זמן", "דובר", "עדיפות", "שפה", "כפי שתומלל", "חלופה אפשרית", "סיבה"],
+           rows, [SHADE[f.priority] for f in fl], hebrew=(7,))
 
 
 def _languages(doc, tr: Transcript) -> None:
@@ -347,16 +379,18 @@ def _languages(doc, tr: Transcript) -> None:
               style="List Bullet")
     sw = [f for f in tr.flags if f.kind in ("language", "foreign")
           or (f.kind == "disagreement" and f.reason == RUSSIAN_HEARD)]
+    cross_checked = len(tr.meta.get("passes", [])) > 1
     _para(doc, "השפה נקבעת לפי הכתב שבו נכתבה כל מילה. מילים רוסיות שנאמרו בתוך משפט עברי עלולות "
-               "להיכתב באותיות עבריות על ידי המודל העברי; מקומות כאלה מפורטים להלן כאשר שני המעברים "
-               "אינם מסכימים.")
+               "להיכתב באותיות עבריות על ידי המודל העברי; "
+               + ("מקומות כאלה מפורטים להלן כאשר שני המעברים אינם מסכימים." if cross_checked
+                  else "בהרצה זו נעשה מעבר אחד בלבד, ולכן מקומות כאלה אינם מסומנים."))
     if tr.meta.get("foreign_from_general_s", tr.meta.get("russian_from_general_s")) is not None:
         _para(doc, "הכלי מיועד לעברית. משפטים ברוסית או באנגלית נלקחו מהמודל הכללי, כי המודל העברי כותב "
                    "דיבור כזה באותיות עבריות חסרות משמעות. לקטעים אלה אין בדיקה צולבת של מודל שני והם "
                    "מסומנים 'להאזין בקפידה': אין להסתמך עליהם ללא האזנה.")
     if sw:
         _table(doc, ["#", "זמן", "דובר", "טקסט", "המעבר השני שמע", "הערה"],
-               [_flag_row(tr, f) + [f.text or "-", f.alternative or "-", f.reason] for f in sw])
+               [_flag_row(tr, f) + [f.text or "-", f.alternative or "-", f.reason] for f in sw], hebrew=(5,))
 
 
 def _verification(doc, tr: Transcript) -> None:
@@ -369,7 +403,7 @@ def _verification(doc, tr: Transcript) -> None:
              f.reason + (f" | המעבר השני: {f.alternative}" if f.alternative else ""), ""]
             for f in fl]
     _table(doc, ["#", "עדיפות", "זמן", "דובר", "סוג", "טקסט", "סיבה", "נבדק ✓ / תיקון"],
-           rows, [SHADE[f.priority] for f in fl])
+           rows, [SHADE[f.priority] for f in fl], hebrew=(6,))
     _heading(doc, "5. תרגום", 1)
     _para(doc, "לא התבקש.")
 

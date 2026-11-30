@@ -18,7 +18,7 @@ class GuiHelperTests(unittest.TestCase):
     def test_labels_from_saved_codes(self):
         self.assertEqual(_label_for(MODES, "hebrew"), "Hebrew model only")
         self.assertEqual(_label_for(HIGHLIGHTS, "clean"), "Clean reading (uncertain only)")
-        self.assertEqual(_label_for(MODES, "unknown"), "Voice message (fast)")
+        self.assertEqual(_label_for(MODES, "unknown"), "Voice message (faster)")
 
 
 if __name__ == "__main__":

@@ -67,6 +67,20 @@ def ffmpeg_config_problems(version_text: str) -> list[str]:
     return [f"the bundled FFmpeg is built with {flag}" for flag in GPL_FLAGS if flag in words]
 
 
+def gpl_builds(app: Path) -> list[str]:
+    """Every program and library of the audio reader carries the options it was built with: none may be
+    a GPL or nonfree one."""
+    found = []
+    for path in sorted((app / "_internal" / "ffmpeg").glob("*")):
+        if path.suffix.lower() not in BINARY:
+            continue
+        data = path.read_bytes()
+        for flag in GPL_FLAGS:
+            if re.search(rb"(?<![\w-])" + re.escape(flag.encode()) + rb"(?![\w-])", data):
+                found.append(f"{path.name} was built with {flag}")
+    return found
+
+
 def check_audio_reader(app: Path) -> list[str]:
     exe = app / "_internal" / "ffmpeg" / "ffmpeg.exe"
     if not exe.is_file():
@@ -109,7 +123,8 @@ def main(app: str) -> int:
     absent = [name for name in RUNTIME if not (folder / "_internal" / name).is_file()]
     for name in absent:
         print(f"      MISSING at the top of _internal: {name}")
-    problems = check_audio_reader(folder) + [f"part under the GPL: {name}" for name in gpl_files(folder)]
+    problems = check_audio_reader(folder) + gpl_builds(folder) + \
+        [f"part under the GPL: {name}" for name in gpl_files(folder)]
     for problem in problems:
         print(f"      REFUSED: {problem}")
     return 1 if missing or absent or problems else 0

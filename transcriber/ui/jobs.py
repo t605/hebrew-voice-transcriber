@@ -25,7 +25,19 @@ def _problems(folder, settings) -> list[str]:
         found.append("the hostility Excel file was not written (see the message above).")
     if run.get("sha256") != run.get("sha256_after"):
         found.append("the recording changed while it was being processed.")
+    if run.get("audio_warnings"):
+        found.append("see the WARNING above about this recording (damaged, incomplete, or a second sound track that "
+                     "was not used); the Word file says it too.")
     return found
+
+
+def _why(e: Exception) -> str:
+    text = str(e)
+    if isinstance(e, MemoryError) or any(s in text.lower() for s in ("bad allocation", "out of memory",
+                                                                      "not enough memory")):
+        return ("Not enough memory (RAM). Close other programs and try again; a long recording needs several GB "
+                "of free memory." + (f" ({text})" if text else ""))
+    return text or type(e).__name__
 
 
 def transcribe(files: list[Path], settings, control, post, process=None) -> None:
@@ -34,6 +46,7 @@ def transcribe(files: list[Path], settings, control, post, process=None) -> None
         keep_awake(True)
         process = process or _load_process()
         failed = False
+        summary = []
         for n, f in enumerate(files, 1):
             control.checkpoint()  # Stop or Pause pressed between two recordings
             post(("file", n, len(files), f.name))
@@ -41,15 +54,20 @@ def transcribe(files: list[Path], settings, control, post, process=None) -> None
             try:
                 out = process(f, settings, control)
                 post(("output", out))
-                for problem in _problems(out, settings):
+                problems = _problems(out, settings)
+                for problem in problems:
                     failed = True
                     control.log(f"ERROR in {f.name}: {problem}")
+                summary.append(f"  {'CHECK ' if problems else 'OK    '} {f.name}  ->  {out}")
             except Cancelled:
                 raise
             except Exception as e:
                 failed = True
-                control.log(f"ERROR in {f.name}: {e}")
+                control.log(f"ERROR in {f.name}: {_why(e)}")
                 control.log(traceback.format_exc())
+                summary.append(f"  FAILED {f.name}")
+        if len(files) > 1:
+            control.log("Summary:\n" + "\n".join(summary))
         end = State.FINISHED_ERRORS if failed else State.FINISHED
     except Cancelled:
         control.log("Stopped by user. Finished passes are saved and will be reused next time.")
@@ -123,8 +141,8 @@ def download_models(repos: list[str], token: str | None, log, post, fetch=None) 
                 failed = True
                 if is_gated_error(e):
                     say(f"Access to {repo} is not granted yet: accept its terms on Hugging Face "
-                        f"(https://huggingface.co/{repo}) with the account that made the token, then "
-                        "press 'Download Models' again.")
+                        f"(https://huggingface.co/{repo}) with the account that made the token. When this "
+                        "download has ended, press 'Download Models' again.")
                     post(("gated", repo))
                 elif "401" in str(e) or "invalid user token" in str(e).lower():
                     say(f"Hugging Face did not accept the token for {repo}. Copy the whole token again "

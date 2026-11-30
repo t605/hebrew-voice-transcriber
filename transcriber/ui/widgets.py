@@ -111,6 +111,13 @@ class ComboBox(QComboBox):
     def wheelEvent(self, event):
         event.ignore()
 
+    def keyPressEvent(self, event):
+        # Page Up / Down are for scrolling the page or the list of speakers, not for changing a choice
+        if event.key() in (Qt.Key_PageUp, Qt.Key_PageDown) and not self.view().isVisible():
+            event.ignore()
+            return
+        super().keyPressEvent(event)
+
     def paintEvent(self, event):
         super().paintEvent(event)
         painter = QPainter(self)

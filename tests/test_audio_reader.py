@@ -3,6 +3,7 @@
 Tests that need a real ffmpeg.exe run when the pinned build is in vendor\\ffmpeg (build_installer.ps1
 puts it there) and are skipped otherwise."""
 
+import atexit
 import os
 import shutil
 import subprocess
@@ -88,17 +89,27 @@ def real_ffmpeg() -> Path | None:
         sys.path.pop(0)
     if not (ffmpeg_bundle.VENDOR / ffmpeg_bundle.ARCHIVE).is_file():
         return None
-    folder = Path(tempfile.gettempdir()) / "hvt-test-ffmpeg"
-    if not (folder / "ffmpeg.exe").is_file():
+    global _extracted
+    if _extracted is None:  # a fresh copy for each test run: nothing left in %TEMP% is trusted
+        folder = Path(tempfile.mkdtemp(prefix="hvt-test-ffmpeg-"))
+        atexit.register(shutil.rmtree, folder, ignore_errors=True)
         ffmpeg_bundle.extract(ffmpeg_bundle.VENDOR / ffmpeg_bundle.ARCHIVE, folder)
-    return folder / "ffmpeg.exe"
+        _extracted = folder / "ffmpeg.exe"
+    return _extracted
 
 
-class RealReaderTests(Temp):
+_extracted: Path | None = None
+
+
+class RealReader(Temp):
+    """Base for tests that need the real ffmpeg.exe. build_installer.ps1 makes them compulsory."""
+
     @classmethod
     def setUpClass(cls):
         cls.exe = real_ffmpeg()
         if cls.exe is None:
+            if os.environ.get("HVT_REQUIRE_FFMPEG"):
+                raise RuntimeError("the pinned FFmpeg build is missing from vendor\\ffmpeg")
             raise unittest.SkipTest("the pinned FFmpeg build is not in vendor\\ffmpeg")
 
     def decode(self, path):
@@ -115,6 +126,8 @@ class RealReaderTests(Temp):
                         str(self.dir / name)], check=True, capture_output=True)
         return self.dir / name
 
+
+class RealReaderTests(RealReader):
     def test_same_samples_as_pyav_for_each_kind_of_recording(self):
         cases = {"voice.ogg": ("-c:a", "libopus"), "old.ogg": ("-c:a", "libvorbis"), "call.m4a": ("-c:a", "aac"),
                  "a.mp3": ("-c:a", "libmp3lame"), "a.flac": (), "a.wav": (), "a.aac": ("-c:a", "aac"),

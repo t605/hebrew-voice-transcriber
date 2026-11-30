@@ -5,6 +5,8 @@ The installed program carries FFmpeg (a build under the LGPL, see installer/ffmp
 job. Both gave identical samples on the owner's test recordings and in tests/test_audio_reader.py."""
 
 import functools
+import re
+import struct
 import subprocess
 import sys
 from importlib import metadata
@@ -23,15 +25,86 @@ def ffmpeg_exe() -> Path | None:
     return exe if exe.is_file() else None
 
 
-def ffmpeg_command(exe: Path, source: str | Path, rate: int) -> list[str]:
+# Raise it when the same recording may give other samples or other times than before: saved passes made
+# with an earlier reader are then made again.
+READER_REVISION = 2
+# Containers that hold their own sound. Playlists and manifests (hls, dash, concat ...) are refused:
+# they make FFmpeg read OTHER files, so the fingerprint would not belong to what was transcribed.
+FORMATS = "mov,ogg,mp3,wav,aac,flac,amr,amrnb,amrwb,matroska,w64,caf,aiff,asf,mpegts,avi"
+# for these the length written in the file can be compared with the length that was read
+_DECLARED = (".m4a", ".mp4", ".3gp", ".mp3", ".flac", ".wav")
+
+
+def _input_options() -> list[str]:
     # "file" only: nothing a recording refers to may be fetched from the network
-    return [str(exe), "-hide_banner", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
-            "-i", str(Path(source).resolve()), "-map", "0:a:0", "-f", "s16le", "-acodec", "pcm_s16le",
+    return ["-protocol_whitelist", "file", "-format_whitelist", FORMATS]
+
+
+def ffmpeg_command(exe: Path, source: str | Path, rate: int) -> list[str]:
+    # a gap in the time stamps becomes silence, so every later time stays the player's time
+    # (AMR has no time stamps to follow)
+    gaps = [] if Path(source).suffix.lower() == ".amr" else ["-af", "aresample=async=1"]
+    return [str(exe), "-hide_banner", "-nostdin", "-v", "error", *_input_options(), "-err_detect", "crccheck",
+            "-i", str(Path(source).resolve()), "-map", "0:a:0", *gaps, "-f", "s16le", "-acodec", "pcm_s16le",
             "-ar", str(rate), "-ac", "1", "pipe:1"]
 
 
-def decode(source: str | Path, rate: int = SAMPLE_RATE) -> np.ndarray:
+def probe(exe: Path, source: str | Path) -> tuple[float | None, int]:
+    """(length written in the file in seconds; number of sound tracks). The length is None if it is unknown,
+    only estimated, or the file also holds a film (whose picture may be longer than its sound)."""
+    done = subprocess.run([str(exe), "-hide_banner", "-nostdin", *_input_options(), "-i",
+                           str(Path(source).resolve())], capture_output=True, stdin=subprocess.DEVNULL,
+                          creationflags=_NO_WINDOW)
+    said = done.stderr.decode("utf-8", errors="replace")
+    streams = len(re.findall(r"^  Stream #\d+:\d+.*?: Audio:", said, re.MULTILINE))
+    length = re.search(r"^  Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)", said, re.MULTILINE)
+    film = any("attached pic" not in line for line in re.findall(r"^  Stream #.*?: Video: .*$", said, re.MULTILINE))
+    if not length or film or "Estimating duration from bitrate" in said:
+        return None, streams
+    hours, minutes, seconds = length.groups()
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds), streams
+
+
+def ogg_problem(source: str | Path) -> str | None:
+    """Walks the pages of an Ogg file (WhatsApp voice messages): a cut or holed file can be read by the
+    decoder without any complaint. The end-of-stream mark is NOT required: WhatsApp does not set it.
+    A file cut exactly between two pages cannot be recognised."""
+    cut = "The file ends in the middle of a part: the recording may be cut short."
+    last: dict[int, int] = {}
+    problem = None
+    with open(source, "rb") as f:  # read-only
+        if f.read(4) != b"OggS":
+            return None
+        f.seek(0)
+        while header := f.read(27):
+            if not b"OggS".startswith(header[:4]):
+                if not (header + f.read()).strip(b"\0"):
+                    break  # empty padding after the last page
+                return "The file has damaged bytes between its parts: some speech may be missing."
+            if len(header) < 27:
+                return cut
+            serial, number = struct.unpack_from("<II", header, 14)
+            table = f.read(header[26])
+            if len(table) < header[26] or len(f.read(sum(table))) < sum(table):
+                return cut
+            if serial in last and number != last[serial] + 1:
+                problem = "Parts of the file are missing: some speech may be missing."
+            last[serial] = number
+    if len(last) > 1:
+        return "The file holds more than one stream (for example joined recordings): only part may be read."
+    return problem
+
+
+def _warn(warnings: list, code: str, text: str) -> None:
+    warnings.append({"code": code, "text": text})
+
+
+def decode(source: str | Path, rate: int = SAMPLE_RATE, warnings: list | None = None) -> np.ndarray:
+    """warnings: if a list is given, signs of damaged or ignored sound are added to it as
+    {"code": "damaged" | "short" | "ogg" | "streams", "text": ...}."""
     exe = ffmpeg_exe()
+    if warnings is not None and (found := ogg_problem(source)):
+        _warn(warnings, "ogg", found)
     if exe is None:
         if getattr(sys, "frozen", False):
             raise RuntimeError("The program's audio reader (FFmpeg) is missing. Install the program again.")
@@ -39,10 +112,24 @@ def decode(source: str | Path, rate: int = SAMPLE_RATE) -> np.ndarray:
         return decode_audio(str(source), sampling_rate=rate)
     done = subprocess.run(ffmpeg_command(exe, source, rate), capture_output=True, stdin=subprocess.DEVNULL,
                           creationflags=_NO_WINDOW)
+    said = done.stderr.decode("utf-8", errors="replace").strip()
     if done.returncode != 0 or not done.stdout:
-        said = done.stderr.decode("utf-8", errors="replace").strip().splitlines()[-4:]
-        raise RuntimeError("\n".join([f"Could not read any sound from {Path(source).name}.", *said]))
-    return np.frombuffer(done.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+        raise RuntimeError("\n".join([f"Could not read any sound from {Path(source).name}.",
+                                      *said.splitlines()[-4:]]))
+    samples = np.frombuffer(done.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    if warnings is not None:
+        if said:
+            _warn(warnings, "damaged", "The audio reader reported errors: the file may be damaged, so speech "
+                  f"may be missing. ({said.splitlines()[0][:160]})")
+        declared, streams = probe(exe, source)
+        read = len(samples) / rate
+        if (declared and Path(source).suffix.lower() in _DECLARED
+                and declared - read > max(1.0, 0.01 * declared)):
+            _warn(warnings, "short", f"Only {read:.0f} s of sound could be read, but the file says it is "
+                  f"{declared:.0f} s long: part of the recording may be missing.")
+        if streams > 1:
+            _warn(warnings, "streams", f"The file has {streams} sound tracks. Only the first one was transcribed.")
+    return samples
 
 
 @functools.lru_cache

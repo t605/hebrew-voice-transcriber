@@ -33,11 +33,15 @@ if (-not $Work) { $Work = Join-Path $env:TEMP ($name + "_installer_" + [guid]::N
 $failed = $false
 
 try {
+    New-Item -ItemType Directory -Force -Path $Work | Out-Null
     Write-Host "[1/8] Running the tests..."
     if (-not (Test-Path -LiteralPath $venvPy)) { throw ".venv is missing. Run Start.bat once." }
+    # the audio reader that will ship is fetched and checked first, so its tests cannot be skipped
+    Invoke-Native "`"$venvPy`" `"$src\installer\ffmpeg_bundle.py`" `"$Work\ffmpeg-check`"" "Could not prepare the audio reader (FFmpeg)."
+    $env:HVT_REQUIRE_FFMPEG = "1"
     Push-Location $src
     try { Invoke-Native "`"$venvPy`" -X faulthandler -W ignore -m unittest discover -s tests" "Tests failed - installer not built." }
-    finally { Pop-Location }
+    finally { Pop-Location; Remove-Item Env:\HVT_REQUIRE_FFMPEG }
 
     Write-Host "[2/8] Checking the version..."
     $init = [System.IO.File]::ReadAllText((Join-Path $src "transcriber\__init__.py"))
@@ -56,7 +60,6 @@ try {
     if (-not $iscc -and -not $SkipSetup) { throw "Inno Setup 6 (ISCC.exe) was not found." }
 
     Write-Host "[4/8] Preparing the private build environment (PyInstaller $pyInstallerVersion)..."
-    New-Item -ItemType Directory -Force -Path $Work | Out-Null
     $envDir = Join-Path $Work "buildenv"
     $bpy = Join-Path $envDir "Scripts\python.exe"
     if (-not (Test-Path -LiteralPath $bpy)) { Invoke-Native "`"$venvPy`" -m venv `"$envDir`"" "Could not create the build environment." }

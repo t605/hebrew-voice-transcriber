@@ -24,7 +24,7 @@ from ..config import AUDIO_EXTENSIONS, DIARIZATION_MODEL
 from ..control import RunControl
 from ..util import list_audio, safe_folder_name
 from . import jobs, logic, theme
-from .dialogs import SpeakerDialog, TokenDialog
+from .dialogs import SKIP, SpeakerDialog, TokenDialog
 from .logic import APP_TITLE, HIGHLIGHTS, MODES, SPEAKERS, State
 from .widgets import Badge, Card, CheckBox, ComboBox, Page, PageScroll, PathEdit, hint, icon_label, label
 
@@ -33,6 +33,12 @@ README = paths.app_dir() / "README.txt"
 ANOTHER = object()  # the naming dialog's "choose another transcript" answer
 MUTEX = "HebrewVoiceTranscriber.Running"  # also AppMutex in the Setup script
 EMPTY_FILES = "No result yet. Files appear here after a transcription finishes."
+ACTIVITY_LIMIT = 2_000_000  # bytes; then activity.log becomes activity.old.log
+
+
+def needs_maximise(width: int, height: int) -> bool:
+    """A small screen (or large Windows scaling) gets the whole screen, so the buttons start visible."""
+    return width < 1280 or height < 778
 
 
 def _button(text: str, name: str = "", icon: str = "", colour: str = theme.TEXT) -> QPushButton:
@@ -59,6 +65,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.prefs_path = prefs_path or logic.PREFS
         self.old_prefs = old_prefs or logic.OLD_APP_DIR / "settings.json"
+        self.activity_log = self.prefs_path.parent / "activity.log"  # the Activity Log, kept after closing
         self.q: queue.Queue = queue.Queue()
         self.control: RunControl | None = None
         self.worker: threading.Thread | None = None
@@ -97,7 +104,11 @@ class MainWindow(QMainWindow):
         self.page.responsive.append(top)
         root.addLayout(top)
         root.addWidget(self._control_card())
-        root.addWidget(self._results_card(), 1)
+        results = self._results_card()
+        # Qt would squeeze this card in a low window and draw its buttons over the log: the page scrolls instead
+        results.ensurePolished()
+        results.setMinimumHeight(results.minimumSizeHint().height())
+        root.addWidget(results, 1)
         self.setCentralWidget(PageScroll(self.page))
         self._set_tab_order()
 
@@ -352,6 +363,15 @@ class MainWindow(QMainWindow):
             widget.setEnabled(allowed.inputs)
         self.footer.setText(logic.footer_text(state))
         self._refresh_open()
+        self._announce(f"Status: {self.badge.text()}")
+
+    def _announce(self, text: str):
+        """Tell a screen reader that the status changed."""
+        try:
+            from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
+            QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(self, text))
+        except (ImportError, AttributeError, TypeError, RuntimeError):
+            pass
 
     def _refresh_open(self):
         if hasattr(self, "btn_open"):
@@ -362,6 +382,14 @@ class MainWindow(QMainWindow):
     def log(self, text: str):
         """Window thread only; the worker posts ("log", text) instead."""
         self.log_view.appendPlainText(text)
+        try:
+            self.activity_log.parent.mkdir(parents=True, exist_ok=True)
+            if self.activity_log.is_file() and self.activity_log.stat().st_size > ACTIVITY_LIMIT:
+                os.replace(self.activity_log, self.activity_log.with_name("activity.old.log"))
+            with open(self.activity_log, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        except OSError:
+            pass  # the window must work even if the file cannot be written
 
     def handle(self, message: tuple):
         kind, *args = message
@@ -392,6 +420,7 @@ class MainWindow(QMainWindow):
 
     def _ended(self, state: State):
         self.control = None
+        self.progress.setRange(0, 100)  # after a download the bar was a moving "busy" bar
         self.set_state(state)
         if state == State.FINISHED:
             self.progress.setValue(100)
@@ -454,7 +483,7 @@ class MainWindow(QMainWindow):
         theme.dark_title_bar(box)
         return box.exec() == QMessageBox.Yes
 
-    def ask_token(self, saved: bool = False) -> str | None:
+    def ask_token(self, saved: bool = False):
         return TokenDialog(self, saved).token()
 
     def ask_speakers(self, transcript, names: list[str], folder: Path):
@@ -530,6 +559,9 @@ class MainWindow(QMainWindow):
             self.tell("Models missing", "Download these models first ('Download Models'):\n\n"
                       + "\n".join(missing))
             return
+        warnings = logic.start_warnings(settings, len(files))
+        if warnings and not self.ask("Check before starting", "\n\n".join(warnings) + "\n\nStart now?"):
+            return
         self.save_prefs()
         self.last_output = None  # "Export" must never quietly use an earlier recording
         self.show_files(None)
@@ -539,6 +571,7 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentIndex(0)
         self.control = self._new_control()
         self._run_worker(State.TRANSCRIBING, jobs.transcribe, files, settings, self.control, self.q.put)
+        self.log_view.setFocus()  # not on Pause: a second Enter must not pause the run
 
     @staticmethod
     def _list_problem(settings) -> tuple[str, str] | None:
@@ -562,7 +595,12 @@ class MainWindow(QMainWindow):
         return None
 
     def stop(self):
-        if self.control and self.busy():
+        if not (self.control and self.busy()):
+            return
+        if not self.ask("Stop", "Stop the transcription?\n\nThe step that is running now is lost. Finished "
+                                "steps are saved and used again next time."):
+            return
+        if self.control and self.busy():  # the run may have ended while the question was open
             self.set_state(State.STOPPING)
             self.control.stop()
             self.log("Stopping after the current segment ...")
@@ -581,6 +619,7 @@ class MainWindow(QMainWindow):
         if self.busy():
             self.tell("Busy", "Another job is still running.")
             return
+        self.save_prefs()  # a chosen number of speakers is not lost if the window is closed afterwards
         settings = logic.make_settings(self.current_prefs())
         from ..modelstore import hf_token, missing_models
         missing = missing_models(settings)
@@ -593,16 +632,28 @@ class MainWindow(QMainWindow):
         if DIARIZATION_MODEL in missing:
             saved = bool(hf_token())
             typed = self.ask_token(saved)
-            token = typed or None
-            if typed is None or (not typed and not saved):
+            if typed is None:
+                self.log("Download cancelled. Nothing was downloaded.")
+                return
+            if typed is SKIP or (not typed and not saved):
                 missing.remove(DIARIZATION_MODEL)
                 self.speaker_skipped = True
                 self.log("Speaker-separation model skipped (no token). Recordings with 2 or more speakers "
                          "cannot be processed until it is downloaded.")
+            else:
+                token = typed or None
         if not missing:
             self.footer.setText(logic.NO_SPEAKER_MODEL)
             return
-        self.progress.setValue(0)
+        need, free = logic.download_gb(missing), logic.free_gb()
+        if free is not None and free < need + 1 and not self.ask(
+                "Not enough disk space", f"About {need:.1f} GB must be downloaded, but only {free:.1f} GB is free "
+                "on the disk where the models are stored.\n\nDownload anyway?"):
+            return
+        self.log(f"About {need:.1f} GB to download" + (f" (free disk space: {free:.0f} GB)" if free else "")
+                 + ". It can take a long time. The moving bar does not show how much is done. A download cannot "
+                   "be paused.")
+        self.progress.setRange(0, 0)
         self.tabs.setCurrentIndex(0)
         self.control = None
         self._run_worker(State.DOWNLOADING, jobs.download_models, missing, token,
@@ -610,10 +661,11 @@ class MainWindow(QMainWindow):
 
     def _offer_terms_page(self, repo: str):
         if self.ask("Terms not accepted yet",
-                    f"Hugging Face refused the download because the terms of\n{repo}\nhave not been accepted "
-                    "on your account yet.\n\nOpen the page now? Sign in, fill in the short form and click "
-                    "'Agree and access repository', then press 'Download Models' again.\n\n"
-                    + logic.SHARING_NOTE):
+                    logic.SHARING_NOTE + "\n\nHugging Face refused the download because the terms of\n"
+                    f"{repo}\nare not accepted for the account that made the token.\n\nOpen the page now? Sign "
+                    "in, fill in the short form and click the button that starts with 'Agree'. If you already did "
+                    "that, make a new token of the type Read.\n\nWait until this download has ended (Download "
+                    "Models is grey until then), then press Download Models again."):
             webbrowser.open(f"https://huggingface.co/{repo}")
 
     def exporting(self) -> bool:
@@ -654,6 +706,8 @@ class MainWindow(QMainWindow):
             self.tell("Nothing was exported", "The transcript changed while the naming window was open, for "
                       "example because a new run finished.\nPress Export Word with Names again.")
             return
+        if mapping != transcript.speaker_names:  # a person chose them now: the document must say so
+            transcript.meta["speaker_names_source"] = "manual"
         transcript.speaker_names = mapping
         try:
             from ..pipeline import _write_json
@@ -692,7 +746,8 @@ class MainWindow(QMainWindow):
             self.tell("Help", f"The user guide was not found:\n{README}")
 
     def closeEvent(self, event):
-        if self.busy() and not self.ask("Quit", "A job is running. Stop it and quit?"):
+        if self.busy() and not self.ask("Quit", "A job is running. Stop it and quit?\n\nThe step that is "
+                                                "running now is lost."):
             event.ignore()
             return
         if self.exporting() and not self.ask("Quit", "The Word and Excel files are still being written. "
@@ -706,6 +761,7 @@ class MainWindow(QMainWindow):
         if self.exporting():
             self.export_worker.join(3)
         logic.keep_awake(False)
+        self.save_prefs()
         event.accept()
 
 
@@ -724,6 +780,11 @@ def run() -> None:
                                                  "on the taskbar.")
         return
     window = MainWindow()
-    window.show()
+    screen = QApplication.primaryScreen()
+    area = screen.availableGeometry() if screen else None
+    if area and needs_maximise(area.width(), area.height()):
+        window.showMaximized()
+    else:
+        window.show()
     theme.dark_title_bar(window)
     app.exec()

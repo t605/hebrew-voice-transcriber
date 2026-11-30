@@ -1,12 +1,15 @@
 """Speech recognition passes (faster-whisper, CPU)."""
 
+import gc
 import time
+from pathlib import Path
 
 from .config import SAMPLE_RATE, PassSpec
 from .control import RunControl
 from .modelstore import local_path, repo_of
 
 _loaded: dict[str, object] = {}
+_revisions: dict[str, str] = {}  # model name -> downloaded version (the snapshot's folder name)
 
 
 def load_model(name: str, cpu_threads: int):
@@ -20,7 +23,14 @@ def load_model(name: str, cpu_threads: int):
     while len(_loaded) >= 2:
         _loaded.pop(next(iter(_loaded)))
     _loaded[name] = WhisperModel(path, device="cpu", compute_type="int8", cpu_threads=cpu_threads)
+    _revisions[name] = Path(path).name
     return _loaded[name]
+
+
+def unload_models() -> None:
+    """Free the memory of the speech models (before speaker separation, which needs much of it)."""
+    _loaded.clear()
+    gc.collect()
 
 
 def transcribe_options(spec: PassSpec, settings) -> dict:
@@ -58,6 +68,7 @@ def run_pass(audio, spec: PassSpec, settings, control: RunControl, span: tuple[f
         control.progress(span[0] + (span[1] - span[0]) * frac, f"{spec.name}: {seg.end:.0f}/{duration:.0f}s")
     return {
         "pass": spec.name, "model": spec.model, "repo": repo_of(spec.model), "options": opts,
+        "revision": _revisions.get(spec.model, ""),
         "detected_language": info.language, "language_probability": round(info.language_probability, 3),
         "seconds": round(time.time() - t0, 1), "segments": out,
     }

@@ -4,14 +4,15 @@ controls are available in each state, status wording and the list of result file
 import ctypes
 import json
 import os
+import shutil
 from dataclasses import asdict, dataclass
 from enum import Enum, auto
 from pathlib import Path
 
-from ..config import Settings
+from ..config import DIARIZATION_MODEL, Settings
 
 APP_TITLE = "Hebrew Voice Transcriber"
-SUBTITLE = "Hebrew · local · evidence-safe"
+SUBTITLE = "Hebrew · local · originals never changed"
 # "Speaker names" started with these examples before; a saved copy of them was never typed by anyone
 OLD_EXAMPLE_NAMES = "Jane Doe, John Doe"
 # shown wherever the program asks the user to accept the speaker model's terms on Hugging Face
@@ -22,7 +23,7 @@ APP_DIR = Path(os.environ.get("APPDATA", Path.home())) / "HebrewVoiceTranscriber
 OLD_APP_DIR = Path(os.environ.get("APPDATA", Path.home())) / "CallTranscriber"  # name before 0.3.0
 PREFS = APP_DIR / "settings.json"
 
-MODES = {"Voice message (fast)": "two-pass", "Phone call (accurate, slow)": "call",
+MODES = {"Voice message (faster)": "two-pass", "Phone call (two Hebrew models, slow)": "call",
          "Hebrew model only": "hebrew", "General model only": "general"}
 SPEAKERS = {"1": 1, "2": 2, "3": 3, "4": 4, "Auto": None}
 HIGHLIGHTS = {"Legal review (all risks)": "legal", "Clean reading (uncertain only)": "clean"}
@@ -117,6 +118,47 @@ def make_settings(prefs: Prefs) -> Settings:
                     output_root=clean_path(prefs.output) or Settings().output_root)
 
 
+def start_warnings(settings: Settings, count: int) -> list[str]:
+    """What the user should confirm before a long run: what will be written about who spoke."""
+    if not settings.single_speaker:
+        return []
+    found, names = [], settings.speaker_names
+    where = "in this recording" if count == 1 else f"in all {count} recordings"
+    if len(names) == 1:
+        found.append(f'Speakers in recording is 1, so the name "{isolate(names[0])}" will be written as the '
+                     f'speaker of every line {where}. If that is wrong, clear "Speaker names" or change the number.')
+    elif len(names) > 1:
+        found.append("Speakers in recording is 1, so the typed names are not used. For 2 or more people, "
+                     "change Speakers in recording.")
+    if settings.mode == "call":
+        found.append("Phone call with Speakers in recording = 1: the two sides are not separated, and every "
+                     "line gets the same speaker.")
+    return found
+
+
+# ---------------------------------------------------------------- model download
+# download sizes in GB, measured on this version's models
+MODEL_GB = {"ivrit-ai/whisper-large-v3-turbo-ct2": 1.6, "ivrit-ai/whisper-large-v3-ct2": 3.1,
+            "Systran/faster-whisper-large-v3": 3.1, DIARIZATION_MODEL: 0.1}
+
+
+def download_gb(repos: list[str]) -> float:
+    return sum(MODEL_GB.get(r, 3.1) for r in repos)
+
+
+def free_gb(folder: Path | None = None) -> float | None:
+    """Free space on the disk where the models are stored, or None if it cannot be told."""
+    try:
+        if folder is None:
+            from huggingface_hub import constants
+            folder = Path(constants.HF_HUB_CACHE)
+        while not folder.exists() and folder != folder.parent:
+            folder = folder.parent
+        return shutil.disk_usage(folder).free / 1e9
+    except (OSError, ImportError):
+        return None
+
+
 # ---------------------------------------------------------------- states
 class State(Enum):
     READY = auto()
@@ -153,8 +195,8 @@ _FOOTER = {
     State.PAUSED: "Paused: the engine stops after the current sentence. Press Pause / Resume to continue.",
     State.STOPPING: "Stopping after the current sentence. Finished steps are saved.",
     State.DOWNLOADING: "Downloading model files. This cannot be paused or stopped; closing the window ends it.",
-    State.FINISHED: "Finished. For speaker names, use Export Word with Names before you type corrections "
-                    "into Word.",
+    State.FINISHED: "Finished. The Word file is in Output Files. For speaker names, use Export Word with Names "
+                    "before you type corrections into Word.",
     State.FINISHED_ERRORS: "Finished with errors. Read the Activity Log.",
     State.STOPPED: "Stopped. Finished steps are saved; Start continues from the next one.",
     State.DOWNLOADED: "Models downloaded. Press Start Transcription.",
@@ -237,11 +279,17 @@ def list_output_files(folder: Path | None) -> list[tuple[Path, int, float]]:
         return []
     try:
         found = []
-        for p in sorted(Path(folder).iterdir(), key=lambda p: p.name.lower()):
+        for p in Path(folder).iterdir():
             if p.is_file() and p.suffix.lower() != ".tmp":
                 st = p.stat()
                 found.append((p, st.st_size, st.st_mtime))
-        return found
+        # what a person wants to open comes first: Word files (newest on top), then Excel, then the rest
+        rank = {".docx": 0, ".xlsx": 1}
+
+        def order(item):
+            r = rank.get(item[0].suffix.lower(), 2)
+            return r, -item[2] if r < 2 else 0, item[0].name.lower()
+        return sorted(found, key=order)
     except OSError:
         return []
 

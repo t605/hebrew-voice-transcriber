@@ -1,5 +1,7 @@
 """The Qt window with the "offscreen" platform: no real window appears."""
 
+import atexit
+import gc
 import json
 import os
 import tempfile
@@ -20,6 +22,21 @@ from transcriber.ui.logic import State, availability  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
 theme.apply(app)
+
+
+def _close_qt():
+    """Windows left over from tests must be destroyed before Python ends: in a random order at exit they
+    crash the process after all tests have reported, which would stop build_installer.ps1."""
+    for widget in app.topLevelWidgets():
+        widget.close()
+        widget.deleteLater()
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
+    app.processEvents()
+    gc.collect()
+    app.shutdown()
+
+
+atexit.register(_close_qt)
 
 INPUTS = ("src_edit", "out_edit", "gloss_edit", "names_edit", "mode_box", "speakers_box", "highlight_box",
           "host_check", "btn_file", "btn_folder", "btn_out", "btn_gloss")
@@ -102,7 +119,7 @@ class StateTests(WindowBase):
 
     def test_defaults(self):
         w = self.win
-        self.assertEqual(w.mode_box.currentText(), "Voice message (fast)")
+        self.assertEqual(w.mode_box.currentText(), "Voice message (faster)")
         self.assertEqual(w.speakers_box.currentText(), "1")
         self.assertEqual(w.highlight_box.currentText(), "Legal review (all risks)")
         self.assertEqual(w.names_edit.text(), "")
@@ -111,11 +128,11 @@ class StateTests(WindowBase):
         self.assertEqual(w.badge.text(), "Ready")
 
     def test_saved_preferences_are_shown(self):
-        self.win.mode_box.setCurrentText("Phone call (accurate, slow)")
+        self.win.mode_box.setCurrentText("Phone call (two Hebrew models, slow)")
         self.win.host_check.setChecked(False)
         self.win.save_prefs()
         other = self.make()
-        self.assertEqual(other.mode_box.currentText(), "Phone call (accurate, slow)")
+        self.assertEqual(other.mode_box.currentText(), "Phone call (two Hebrew models, slow)")
         self.assertFalse(other.host_check.isChecked())
         other.timer.stop()
 
@@ -235,6 +252,7 @@ class ActionTests(WindowBase):
         self.win.toggle_pause()
         self.assertFalse(self.win.control.paused)
         self.assertEqual(self.win.badge.text(), "Transcribing")
+        self.win.ask = lambda title, text: True  # "Stop the transcription?"
         self.win.stop()
         self.assertTrue(self.win.control.stopped)
         self.assertEqual(self.win.badge.text(), "Stopping")
@@ -264,7 +282,7 @@ class ActionTests(WindowBase):
         self.assertEqual(self.told, [("Models", "All required models are already installed.")])
 
     def test_download_without_token_skips_speaker_model(self):
-        self.win.ask_token = lambda saved=False: None
+        self.win.ask_token = lambda saved=False: dialogs.SKIP
         with mock.patch("transcriber.modelstore.missing_models",
                         return_value=[window.DIARIZATION_MODEL]), \
                 mock.patch("transcriber.modelstore.hf_token", return_value=None):

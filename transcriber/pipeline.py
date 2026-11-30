@@ -1,33 +1,36 @@
 """One recording in, one output folder out:
 
     <output_root>/<file name>_<first 8 hex of SHA-256>/
-        run_log.json        fingerprint, file facts, settings, models, timings
-        pass_<name>.json    raw engine output per pass (checkpoint: reused when re-run)
-        diarization.json    speaker turns (checkpoint)
-        transcript.json     merged transcript + flags (input for Word export)
+        run_log.json                fingerprint, file facts, settings, models, timings, output fingerprints
+                                    (the record of an earlier run is kept as run_log_earlier*.json)
+        pass_<name>_<model>.json    raw engine output per pass (checkpoint: reused when re-run)
+        diarization_<speakers>.json speaker turns (checkpoint)
+        transcript.json             merged transcript + flags (input for Word export; an earlier one is
+                                    kept as transcript_with_names*.json or transcript_previous*.json)
         <file name>.docx
 """
 
 import json
 import os
-import threading
 import platform
+import shutil
+import threading
 from datetime import datetime
 from importlib import metadata
 from pathlib import Path
 
 from . import __version__
 from .config import SAMPLE_RATE, Settings
-from .control import RunControl
+from .control import Cancelled, RunControl
 from .lexicon import Glossary
 from .merge import (add_inaudible, assign_speakers, build_turns, fill_from_backup, merge_by_language,
                     uncovered_speech, words_from_pass)
 from .compare import disagreements
 from .flags import build_flags
 from .model import Transcript
-from .audio import decode, reader_name
-from .util import (call_time_from_filename, free_path, looks_like_playlist, safe_folder_name, script_of,
-                   sha256_file)
+from .audio import READER_REVISION, decode, reader_name
+from .util import (call_time_from_filename, fmt_ts, free_path, looks_like_playlist, safe_folder_name,
+                   script_of, sha256_file)
 
 
 def _versions() -> dict:
@@ -71,6 +74,23 @@ def keep_named_transcript(path: Path) -> Path | None:
     kept = free_path(path.with_name("transcript_with_names.json"))
     kept.write_bytes(data)
     return kept
+
+
+def keep_earlier_records(folder: Path, log) -> bytes | None:
+    """Before a new run writes them: the earlier run's record and transcript stay in the folder.
+    Returns the content of the earlier transcript, or None."""
+    run = folder / "run_log.json"
+    if run.is_file():
+        shutil.copy2(run, free_path(folder / "run_log_earlier.json"))
+    transcript = folder / "transcript.json"
+    if not transcript.is_file():
+        return None
+    kept = keep_named_transcript(transcript)
+    if kept:
+        log(f"The earlier transcript with speaker names is kept as {kept.name}")
+    else:
+        shutil.copy2(transcript, free_path(folder / "transcript_previous.json"))
+    return transcript.read_bytes()
 
 
 SINGLE_SPEAKER = "SPEAKER_00"
@@ -144,8 +164,6 @@ def export_hostility(transcript: Transcript, folder: Path, lexicon_path: str | N
 
 
 def process_file(src: str | Path, settings: Settings, control: RunControl) -> Path:
-    from . import asr, diarize
-
     src = Path(src)
     started = datetime.now()
     control.log(f"File: {src.name}")
@@ -164,69 +182,104 @@ def process_file(src: str | Path, settings: Settings, control: RunControl) -> Pa
         "call_time_from_filename": call_time.isoformat(timespec="seconds") if call_time else None,
         "settings": settings.to_dict(), "versions": _versions(), "started": started.isoformat(timespec="seconds"),
     }
+    earlier = keep_earlier_records(out, control.log)
     _write_json(out / "run_log.json", {**meta, "status": "running"})
+    try:
+        _run(src, out, meta, started, settings, control, earlier)
+    except BaseException as e:
+        # the record never stays at "running" after the run has ended
+        ended = {"status": "stopped"} if isinstance(e, Cancelled) else \
+            {"status": "failed", "error": f"{type(e).__name__}: {e}"}
+        try:
+            _write_json(out / "run_log.json",
+                        {**meta, **ended, "finished": datetime.now().isoformat(timespec="seconds")})
+        except OSError:
+            pass
+        raise
+    return out
 
-    audio = decode(src, SAMPLE_RATE)  # decoded copy in memory; original untouched
+
+def _run(src: Path, out: Path, meta: dict, started: datetime, settings: Settings, control: RunControl,
+         earlier: bytes | None) -> None:
+    from . import asr, diarize
+
+    sha = meta["sha256"]
+    warnings: list[dict] = []
+    audio = decode(src, SAMPLE_RATE, warnings=warnings)  # decoded copy in memory; original untouched
     meta["duration_s"] = round(len(audio) / SAMPLE_RATE, 2)
+    meta["audio_warnings"] = warnings
+    for w in warnings:
+        control.log(f"WARNING: {w['text']} Compare with a media player: {fmt_ts(meta['duration_s'])} was read.")
     regions = asr.speech_regions(audio)
 
     specs = settings.passes()
     n_steps = len(specs) + (1 if settings.runs_diarization else 0)
     step = 1.0 / n_steps
-    passes = []
+    passes, reused = [], []
     for i, spec in enumerate(specs):
-        key = {"model": spec.model, "options": asr.transcribe_options(spec, settings)}
-        path = out / f"pass_{spec.name}.json"
+        key = {"model": spec.model, "options": asr.transcribe_options(spec, settings), "reader": READER_REVISION}
+        # one file per model, so switching the recording type never overwrites a finished pass
+        path = out / f"pass_{spec.name}_{safe_folder_name(spec.model)}.json"
         cached = _load_checkpoint(path, sha, key)
+        reused.append(bool(cached))
         if cached:
             control.log(f"Pass '{spec.name}': reusing saved result")
             passes.append(cached)
             continue
         control.log(f"Pass '{spec.name}' ({spec.model}, language={spec.language or 'auto'})")
         result = asr.run_pass(audio, spec, settings, control, (i * step, (i + 1) * step))
-        result.update(sha256=sha, key=key)
+        result.update(sha256=sha, key=key, versions=meta["versions"])
         _write_json(path, result)
         control.log(f"Pass '{spec.name}' done in {result['seconds']:.0f}s")
         passes.append(result)
 
-    diar = None
+    diar, diar_reused = None, False
     if settings.runs_diarization:
-        key = {"num_speakers": settings.num_speakers}
-        path = out / "diarization.json"
+        key = {"num_speakers": settings.num_speakers, "reader": READER_REVISION}
+        path = out / f"diarization_{settings.num_speakers or 'auto'}.json"
         diar = _load_checkpoint(path, sha, key)
+        diar_reused = bool(diar)
         if diar:
             control.log("Speakers: reusing saved result")
         else:
+            asr.unload_models()
             diar = diarize.run(audio, settings.num_speakers, control, (1 - step, 1.0))
-            diar.update(sha256=sha, key=key)
+            diar.update(sha256=sha, key=key, versions=meta["versions"])
             _write_json(path, diar)
             control.log(f"Speakers done in {diar['seconds']:.0f}s")
 
-    meta["passes"] = [{k: p[k] for k in ("pass", "model", "repo", "options", "seconds")} for p in passes]
-    meta["diarization"] = {k: diar[k] for k in ("model", "seconds")} if diar else None
+    # which software and which model version made each part (a reused part may be older than this run)
+    meta["passes"] = [{**{k: p[k] for k in ("pass", "model", "repo", "options", "seconds")},
+                       "revision": p.get("revision", ""), "versions": p.get("versions"), "reused": old}
+                      for p, old in zip(passes, reused)]
+    meta["diarization"] = {"model": diar["model"], "seconds": diar["seconds"], "revision": diar.get("revision", ""),
+                           "versions": diar.get("versions"), "reused": diar_reused} if diar else None
     meta["num_speakers"] = settings.num_speakers
     glossary = Glossary.load(settings.glossary_path)
     meta["glossary_terms"] = len(glossary)
     transcript = build_transcript(meta, passes, diar, regions, settings, glossary)
-    kept = keep_named_transcript(out / "transcript.json")
-    if kept:
+    sha_after = sha256_file(src)
+    meta["source_changed"] = sha_after != sha
+    if meta["source_changed"]:
+        control.log("WARNING: the source file changed while it was being processed!")
+    target = out / "transcript.json"
+    # names given in the export window while this run was working are kept too
+    if target.is_file() and target.read_bytes() != earlier and (kept := keep_named_transcript(target)):
         control.log(f"The earlier transcript with speaker names is kept as {kept.name}")
-    _write_json(out / "transcript.json", transcript.to_dict())
+    _write_json(target, transcript.to_dict())
 
     from .export_docx import export
     docx_path = export(transcript, out / f"{safe_folder_name(src.stem)}.docx", highlight=settings.highlight)
     hostility = None
     if settings.hostility:
         hostility = export_hostility(transcript, out, settings.hostility_lexicon, control.log)
-    sha_after = sha256_file(src)
-    if sha_after != sha:
-        control.log("WARNING: the source file changed while it was being processed!")
+    made = ["transcript.json", docx_path.name] + ([hostility["file"]] if hostility else [])
     finished = datetime.now()
     _write_json(out / "run_log.json", {**meta, "status": "done", "sha256_after": sha_after,
                                        "finished": finished.isoformat(timespec="seconds"),
                                        "wall_seconds": round((finished - started).total_seconds(), 1),
                                        "flags": len(transcript.flags), "docx": docx_path.name,
-                                       "hostility": hostility})
+                                       "hostility": hostility,
+                                       "outputs": {name: sha256_file(out / name) for name in made}})
     control.progress(1.0, "done")
     control.log(f"Done: {docx_path}")
-    return out

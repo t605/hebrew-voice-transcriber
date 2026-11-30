@@ -19,20 +19,40 @@ HEADER = """THIRD-PARTY COMPONENTS INSIDE HEBREW VOICE TRANSCRIBER
 =====================================================
 The program contains the components below, each under its own licence. This list is generated
 at build time. Licence texts are in the folder "licenses" next to this file: the general texts
-(GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, Apache-2.0, MIT, Python) and, for every package that ships one, its own files.
+(GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, Apache-2.0, MIT, Python) and the licence files that the
+packages ship themselves.
 
 Notes
 - Python (PSF licence, licenses\\Python.txt) and the Microsoft Visual C++ runtime files are included.
-- Qt 6 / PySide6 is used under the LGPL v3. The Qt libraries are separate files in
-  "_internal\\PySide6" and may be replaced by your own compatible build.
-  Source code: https://download.qt.io/official_releases/
-- Also included inside packages: OpenSSL (Apache-2.0), Intel OpenMP runtime (Intel Simplified
-  Software License) and the Silero voice-activity model (MIT).
-- The speech models are NOT part of this program: they are downloaded from huggingface.co by the
-  user and have their own licences and terms.
+- Qt 6, PySide6 and Shiboken6 {qt} are used under the LGPL v3 (licenses\\LGPL-3.0.txt and GPL-3.0.txt).
+  Their libraries are separate files in "_internal\\PySide6" and "_internal\\shiboken6" and may be replaced
+  by your own compatible build.
+  Source code: https://download.qt.io/official_releases/qt/ and
+  https://download.qt.io/official_releases/QtForPython/
+  Third-party code inside Qt: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+- CTranslate2 (MIT licence, by the OpenNMT authors) runs the speech models.
+- Also included inside packages: OpenSSL (Apache-2.0), the Silero voice-activity model (MIT), and, from
+  Intel, the OpenMP runtime and parts of the oneAPI Math Kernel Library (inside torch and CTranslate2),
+  which Intel distributes under its own licence terms.
 - The program's own code is under the MIT licence (LICENSE.txt).
 
+Speech models (NOT part of this program: the user downloads them from huggingface.co, each under the
+licence and terms shown on its page)
+    https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ct2
+    https://huggingface.co/ivrit-ai/whisper-large-v3-ct2
+    https://huggingface.co/Systran/faster-whisper-large-v3
+    https://huggingface.co/pyannote/speaker-diarization-community-1   (CC-BY-4.0, by pyannote)
+
 """
+RELEASES = "https://github.com/t605/hebrew-voice-transcriber/releases"
+
+
+def header() -> str:
+    try:
+        qt = metadata.version("PySide6_Essentials")
+    except metadata.PackageNotFoundError:
+        qt = ""
+    return HEADER.format(qt=qt)
 
 
 def ffmpeg_notice(version_text: str) -> str:
@@ -49,10 +69,14 @@ def ffmpeg_notice(version_text: str) -> str:
         "x264, x265 or other GPL-only parts. You may replace these files with your own compatible build.",
         f"Build used, unchanged: {ffmpeg_bundle.URL}",
         f"FFmpeg source code of this build: {ffmpeg_bundle.FFMPEG_SOURCE}",
+        f"A copy of that source archive is attached to this program's release: {RELEASES}",
         f"Build scripts, which name the source of every library below: {ffmpeg_bundle.BUILD_SCRIPTS}",
         "Libraries built into it, each under its own licence (the licence texts of these libraries are not",
         "repeated here; they come with their sources):",
         *[f"    {name}" for name in libraries],
+        "Options this build was made with (all that are switched on):",
+        "    " + " ".join(w for line in lines if line.startswith("configuration:") for w in line.split()
+                          if w.startswith("--enable-")),
         "", ""])
 
 
@@ -68,12 +92,14 @@ def licence_of(meta) -> str:
 
 
 LICENCE_FILE = re.compile(r"^(licen[cs]e|copying|notice|authors|third.?party)", re.IGNORECASE)
-TEXT_SUFFIXES = ("", ".txt", ".md", ".rst")
+CODE_SUFFIXES = (".py", ".pyc", ".pyi", ".pyd", ".dll", ".exe", ".h", ".so")
 
 
 def general_text(licence: str) -> str | None:
     """The general licence text to point at when a package ships none of its own."""
     low = licence.lower()
+    if "lgpl-3" in low:
+        return "LGPL-3.0.txt"
     return "Apache-2.0.txt" if "apache" in low else "MIT.txt" if "mit" in low.split() or low == "mit" else None
 
 
@@ -87,11 +113,15 @@ def packed_modules(app: Path) -> set[str]:
 
 
 def copy_licences(dist, folder: Path) -> int:
+    """Files named like a licence, and everything in a package's own "licenses" folder."""
     copied = 0
     for item in dist.files or []:
         source = Path(dist.locate_file(item))
-        if (LICENCE_FILE.match(source.name) and source.suffix.lower() in TEXT_SUFFIXES
-                and source.is_file()):
+        parts = [p.lower() for p in Path(str(item)).parts]
+        in_folder = any(p.endswith(".dist-info") for p in parts) and "licenses" in parts[:-1]
+        named = LICENCE_FILE.match(source.name) and source.suffix.lower() not in CODE_SUFFIXES
+        # Qt's commercial licence is not the one it is used under here
+        if (in_folder or named) and "commercial" not in source.name.lower() and source.is_file():
             folder.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, folder / f"{copied + 1}-{source.name}"[:80])
             copied += 1
@@ -128,7 +158,7 @@ def main(app: str, output: str) -> int:
              (found[k] for k in sorted(found))]
     reader = subprocess.run([str(internal / "ffmpeg" / "ffmpeg.exe"), "-version"], capture_output=True, text=True,
                             errors="replace", check=True).stdout
-    Path(output).write_text(HEADER + ffmpeg_notice(reader) + "\n".join(lines) + "\n", encoding="utf-8",
+    Path(output).write_text(header() + ffmpeg_notice(reader) + "\n".join(lines) + "\n", encoding="utf-8",
                             newline="\r\n")
     print(f"{len(found)} components listed")
     return 0 if found else 1

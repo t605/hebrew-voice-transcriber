@@ -75,6 +75,9 @@ class EnterKeyTests(unittest.TestCase):
         self.assertEqual(d.result(), QDialog.Rejected)
         d = shown(dialogs.TokenDialog(None))
         press_enter(d, d.entry)
+        self.assertNotEqual(d.result(), QDialog.Accepted)  # an empty box starts no download
+        d.entry.setText("hf_x")
+        press_enter(d, d.entry)
         self.assertEqual(d.result(), QDialog.Accepted)
 
 
@@ -129,7 +132,7 @@ class DialogLayoutTests(unittest.TestCase):
 
     def test_token_steps_can_be_selected_and_name_every_step(self):
         d = dialogs.TokenDialog(None)
-        text = [l for l in d.findChildren(QLabel) if "Agree and access repository" in l.text()]
+        text = [l for l in d.findChildren(QLabel) if "starts with 'Agree'" in l.text()]
         self.assertEqual(len(text), 1)
         self.assertIn("account", text[0].text())
         self.assertTrue(text[0].textInteractionFlags() & Qt.TextSelectableByMouse)
@@ -144,8 +147,8 @@ class DialogLayoutTests(unittest.TestCase):
             self.assertIn("authors", notes[0].text())
             self.assertIn("do not click", notes[0].text())
             # read before the box where the token goes
-            layout = d.layout()
-            self.assertLess(layout.indexOf(notes[0]), layout.indexOf(d.entry))
+            self.assertLess(d.body.indexOf(notes[0]), d.body.indexOf(d.entry))
+            self.assertGreaterEqual(d.body.indexOf(notes[0]), 0)
 
     def test_no_text_is_cut_off_in_the_token_dialog(self):
         d = shown(dialogs.TokenDialog(None, saved_login=True))
@@ -193,7 +196,7 @@ class FocusTests(WindowBase):
 
 class HonestyTests(WindowBase):
     def download(self, missing):
-        self.win.ask_token = lambda saved=False: None
+        self.win.ask_token = lambda saved=False: window.SKIP
 
         def fake(repos, token, log, post):
             post(("end", State.DOWNLOADED))

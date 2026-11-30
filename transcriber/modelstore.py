@@ -70,9 +70,10 @@ def missing_models(settings) -> list[str]:
 
 
 def download(repo: str, token: str | None = None, log=print) -> str:
-    """token: typed in by the user for this download only; it is not saved anywhere."""
+    """token: typed in by the user for this download only; it is not saved anywhere. Only the speaker
+    model needs an account: no token (typed or saved) is sent with any other download."""
     from huggingface_hub import snapshot_download
-    token = token or hf_token()
+    token = (token or hf_token()) if repo == DIARIZATION_MODEL else None
     if repo == DIARIZATION_MODEL and not token:
         raise RuntimeError(
             "The speaker-separation model needs a Hugging Face read token and acceptance of its terms at "
@@ -80,7 +81,7 @@ def download(repo: str, token: str | None = None, log=print) -> str:
     log(f"Downloading model files: {repo}")
     if _is_whisper(repo):
         from faster_whisper.utils import download_model
-        return download_model(repo, use_auth_token=token)
+        return download_model(repo, use_auth_token=False)  # False, not None: not even a saved login
     path = snapshot_download(repo, token=token)
     if not _complete(path, DIARIZATION_FILES):
         raise RuntimeError(f"Download of {repo} is incomplete; please try again.")

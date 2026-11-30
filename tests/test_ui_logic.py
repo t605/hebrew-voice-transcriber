@@ -140,7 +140,7 @@ class HelperTests(unittest.TestCase):
             (Path(t) / "a.tmp").write_bytes(b"1")
             (Path(t) / "sub").mkdir()
             self.assertEqual([(p.name, size) for p, size, _ in logic.list_output_files(Path(t))],
-                             [("a.json", 1), ("b.docx", 2)])
+                             [("b.docx", 2), ("a.json", 1)])  # the Word file comes first
         self.assertEqual(logic.list_output_files(None), [])
         self.assertEqual(logic.list_output_files(Path("Z:/does/not/exist")), [])
 
