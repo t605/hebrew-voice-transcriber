@@ -26,6 +26,7 @@ Take your time: read one step, do it, then read the next one.
 | File in the list | What it is |
 |---|---|
 | `ffmpeg-source-8dca1586f4.tar.gz` | FFmpeg's own source code is attached (FFmpeg is the audio reader inside) |
+| `ffmpeg-library-sources-autobuild-2026-10-31-12-59.tar` | Source code of libraries inside FFmpeg |
 | `Source code (zip)` | Added by GitHub to every release |
 | `Source code (tar.gz)` | Added by GitHub to every release |
 
@@ -334,5 +335,6 @@ have their own licences; the Setup installs `THIRD-PARTY-NOTICES.txt` with the p
 To read the sound of a recording, the installed program uses [FFmpeg](https://ffmpeg.org) as a separate program
 (`ffmpeg.exe` in `_internal\ffmpeg`), in the [BtbN](https://github.com/BtbN/FFmpeg-Builds) build under the GNU LGPL,
 without x264, x265 or other GPL parts. The exact build and its source are named in `THIRD-PARTY-NOTICES.txt` and in
-`installer/ffmpeg_bundle.py`. FFmpeg's own source code is attached to the release. The source version contains no
+`installer/ffmpeg_bundle.py`. The licence texts of the libraries inside it are installed in the folder `licenses\ffmpeg`. FFmpeg's own source
+code, and the sources of those libraries whose licences ask for it, are attached to the release. The source version contains no
 FFmpeg files: `Start.bat` installs the PyAV package from the Python package index on your PC.

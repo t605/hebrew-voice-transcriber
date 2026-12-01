@@ -3,6 +3,7 @@
 Usage: python notices.py <built program folder> <output file>
 A package is listed when its metadata or its import folder is inside the build."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -61,11 +62,39 @@ def header() -> str:
     return HEADER.format(qt=qt)
 
 
+# "--enable-<name>" of the FFmpeg build -> its folder in vendor/ffmpeg/licences (made by ffmpeg_sources.py;
+# third-party files with their authors' addresses, so they are not kept in git)
+FLAG_FOLDERS = {f"lib{n}": n for n in ("aom", "aribb24", "dav1d", "freetype", "fribidi", "harfbuzz", "kvazaar",
+                                       "openh264", "openjpeg", "openmpt", "opus", "rav1e", "shaderc", "snappy",
+                                       "soxr", "srt", "theora", "twolame", "uavs3d", "vmaf", "vorbis", "vvenc",
+                                       "zimg", "zvbi")}
+FLAG_FOLDERS |= {n: n for n in ("libaribcaption", "libass", "libbluray", "libjxl", "libplacebo", "librist",
+                                "librsvg", "libvpl", "libvpx", "libwebp", "libxml2", "libzmq")}
+FLAG_FOLDERS |= {"libgme": "game-music-emu", "liblcevc-dec": "LCEVCdec", "libmp3lame": "lame",
+                 "liboapv": "openapv", "libopencore-amrnb": "opencore-amr", "libopencore-amrwb": "opencore-amr",
+                 "libssh": "libssh-mirror", "libsvtav1": "SVT-AV1"}
+FFMPEG_LICENCES = Path(__file__).resolve().parent.parent / "vendor" / "ffmpeg" / "licences"
+
+
+def enabled_libraries(version_text: str) -> list[str]:
+    return sorted({w.removeprefix("--enable-") for line in version_text.splitlines()
+                   if line.startswith("configuration:") for w in line.split() if w.startswith("--enable-lib")})
+
+
+def missing_library_licences(version_text: str, folder: Path = FFMPEG_LICENCES) -> list[str]:
+    return [n for n in enabled_libraries(version_text)
+            if n not in FLAG_FOLDERS or not any((folder / FLAG_FOLDERS[n]).glob("*"))]
+
+
+def copy_ffmpeg_licences(texts: Path) -> None:
+    shutil.copytree(FFMPEG_LICENCES, texts / "ffmpeg", dirs_exist_ok=True)
+
+
 def ffmpeg_notice(version_text: str) -> str:
     """The paragraph about the audio reader, from the output of its "ffmpeg -version"."""
     lines = version_text.splitlines()
-    libraries = sorted({w.removeprefix("--enable-") for line in lines if line.startswith("configuration:")
-                        for w in line.split() if w.startswith("--enable-lib")})
+    libraries = enabled_libraries(version_text)
+    archive = json.loads((Path(__file__).parent / "ffmpeg_libraries.json").read_text(encoding="utf-8"))
     return "\n".join([
         "FFmpeg (the audio reader, a separate program)",
         "---------------------------------------------",
@@ -77,8 +106,10 @@ def ffmpeg_notice(version_text: str) -> str:
         f"FFmpeg source code of this build: {ffmpeg_bundle.FFMPEG_SOURCE}",
         f"A copy of that source archive is attached to this program's release: {RELEASES}",
         f"Build scripts, which name the source of every library below: {ffmpeg_bundle.BUILD_SCRIPTS}",
-        "Libraries built into it, each under its own licence (the licence texts of these libraries are not",
-        "repeated here; they come with their sources):",
+        "Libraries built into it, each under its own licence. Their licence texts, and those of the libraries",
+        "they need, are in licenses\ffmpeg (one folder each; Rust packages: rust-packages.txt). The sources of",
+        "those under LGPL, MPL or GPL wording, with the build scripts, are attached to the same release as",
+        f"{archive['source_archive']}",
         *[f"    {name}" for name in libraries],
         "Options this build was made with (all that are switched on):",
         "    " + " ".join(w for line in lines if line.startswith("configuration:") for w in line.split()
@@ -161,6 +192,7 @@ def main(app: str, output: str) -> int:
     for general in (Path(__file__).parent / "licenses").glob("*.txt"):
         shutil.copyfile(general, texts / general.name)
     shutil.copyfile(Path(sys.base_prefix) / "LICENSE.txt", texts / "Python.txt")
+    copy_ffmpeg_licences(texts)
     present = {p.name.lower() for p in internal.iterdir()} | packed_modules(Path(app))
     modules: dict[str, list[str]] = {}
     for module, dists in metadata.packages_distributions().items():
@@ -193,7 +225,10 @@ def main(app: str, output: str) -> int:
     print(f"{len(found)} components listed")
     for entry in sorted(without_text):
         print(f"      NO COPYRIGHT TEXT: {entry} - add installer\\licenses\\packages\\<name>\\LICENSE.txt")
-    return 0 if found and not without_text else 1
+    unlisted = missing_library_licences(reader)
+    for entry in unlisted:
+        print(f"      NO LICENCE TEXT for the FFmpeg library {entry} - run installer\ffmpeg_sources.py")
+    return 0 if found and not without_text and not unlisted else 1
 
 
 if __name__ == "__main__":

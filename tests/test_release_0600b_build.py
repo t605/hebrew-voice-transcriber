@@ -2,6 +2,8 @@
 
 import sys
 import tempfile
+import json
+import os
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -10,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "installer"))
 import finish_folder  # noqa: E402
 import notices  # noqa: E402
+import ffmpeg_bundle  # noqa: E402
 
 sys.path.pop(0)
 
@@ -112,6 +115,49 @@ class IntelOpenMPTests(unittest.TestCase):
         for words in ("Intel-EULA-for-Developer-Tools.txt", "Intel-OpenMP-third-party-programs.txt",
                       "may not be reverse engineered"):
             self.assertIn(words, head)
+
+
+class FfmpegLibraryLicenceTests(Temp):
+    """P1: the libraries compiled into FFmpeg were only listed by name, without their licence texts."""
+
+    FOLDER = ROOT / "vendor" / "ffmpeg" / "licences"  # not in git: third-party files, made by ffmpeg_sources.py
+
+    def needs_texts(self):
+        if not self.FOLDER.is_dir():
+            if os.environ.get("HVT_REQUIRE_FFMPEG"):  # set by the build
+                self.fail("run installer\\ffmpeg_sources.py: the licence texts are missing")
+            self.skipTest("the FFmpeg licence texts were not collected on this PC")
+
+    def manifest(self):
+        return json.loads((ROOT / "installer" / "ffmpeg_libraries.json").read_text(encoding="utf-8"))
+
+    def test_the_list_belongs_to_the_pinned_build_and_every_text_is_there(self):
+        self.needs_texts()
+        data = self.manifest()
+        self.assertIn(data["build"], ffmpeg_bundle.URL)
+        for library in data["libraries"]:
+            self.assertTrue(library["licences"], library["name"])
+            for name in library["licences"]:
+                self.assertTrue((self.FOLDER / library["name"] / name).stat().st_size, name)
+        self.assertTrue((self.FOLDER / "rust-packages.txt").stat().st_size > 10000)
+        self.assertNotIn("fftw3", [x["name"] for x in data["libraries"]])  # GPL only, not linked in this variant
+
+    def test_every_library_switched_on_has_a_licence_folder(self):
+        self.needs_texts()
+        flags = " ".join(f"--enable-{name}" for name in notices.FLAG_FOLDERS)
+        self.assertEqual(notices.missing_library_licences(f"configuration: {flags}", self.FOLDER), [])
+        self.assertEqual(notices.missing_library_licences("configuration: --enable-libnew", self.FOLDER), ["libnew"])
+
+    def test_the_notice_points_at_the_texts_and_the_sources(self):
+        text = notices.ffmpeg_notice("ffmpeg version x\nconfiguration: --enable-libopus\n")
+        self.assertIn("licenses\ffmpeg", text)
+        self.assertIn(self.manifest()["source_archive"], text)
+        self.assertNotIn("not repeated", " ".join(text.split()))
+
+    def test_the_texts_are_copied_next_to_the_program(self):
+        self.needs_texts()
+        notices.copy_ffmpeg_licences(self.dir)
+        self.assertTrue((self.dir / "ffmpeg" / "lame").is_dir())
 
 
 class MissingCopyrightTests(Temp):

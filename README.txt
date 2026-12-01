@@ -153,6 +153,8 @@ can take some minutes. Wait until the download is finished.
 The other files in the list are NOT for you. Do not download them:
     ffmpeg-source-8dca1586f4.tar.gz   FFmpeg's own source code is attached.
                                       (FFmpeg is the audio reader inside.)
+    ffmpeg-library-sources-autobuild-2026-10-31-12-59.tar
+                                      Source code of libraries inside FFmpeg.
     Source code (zip)                 GitHub adds these two to every release by
     Source code (tar.gz)              itself.
 

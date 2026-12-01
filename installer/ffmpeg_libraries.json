@@ -1,0 +1,3977 @@
+{
+ "build": "autobuild-2026-10-31-12-59",
+ "source_archive": "ffmpeg-library-sources-autobuild-2026-10-31-12-59.tar",
+ "libraries": [
+  {
+   "name": "mingw-std-threads",
+   "repo": "https://github.com/meganz/mingw-std-threads.git",
+   "ref": "c931bac289dd431f1dd30fc4a5d1a7be36668073",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "mingw-w64",
+   "repo": "https://git.code.sf.net/p/mingw-w64/mingw-w64.git",
+   "ref": "7213d719fe344553aa24fef7cc7dedee4940d594",
+   "licences": [
+    "COPYING.txt",
+    "COPYING.MinGW-w64-runtime_COPYING.MinGW-w64-runtime.txt",
+    "COPYING.MinGW-w64_COPYING.MinGW-w64.txt"
+   ],
+   "copyleft": [
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libiconv",
+   "repo": "https://git.savannah.gnu.org/git/libiconv.git",
+   "ref": "b5a1735e02bf43ee6e490fcf9395e8abc8d32432",
+   "licences": [
+    "COPYING.txt",
+    "COPYING.LIB.txt",
+    "libcharset_COPYING.LIB.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "gnulib",
+   "repo": "https://git.savannah.gnu.org/git/gnulib.git",
+   "ref": "5df606bbd0ef54a8f150c3303c870b9381a661f0",
+   "licences": [
+    "COPYING.txt",
+    "doc_COPYING.LESSERv2.txt",
+    "doc_COPYING.LESSERv3.txt",
+    "doc_COPYINGv2.txt",
+    "doc_COPYINGv3.txt",
+    "doc_licenses-texi.texi.txt",
+    "modules_COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "zlib",
+   "repo": "https://github.com/madler/zlib.git",
+   "ref": "9d314c341b2ce16e01ae44e27ec3dd2f32aa58fd",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "fribidi",
+   "repo": "https://github.com/fribidi/fribidi.git",
+   "ref": "d2f3e1f4946e7cef9789e1c3ebdb4a60d4314c7f",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "gmplib",
+   "repo": "https://github.com/BtbN/gmplib.git",
+   "ref": "5c3e9a9d52b697cab7b7d26a53972a3bf922d59a",
+   "licences": [
+    "COPYING.LESSERv3.txt",
+    "COPYINGv2.txt",
+    "COPYINGv3.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "ogg",
+   "repo": "https://github.com/xiph/ogg.git",
+   "ref": "06a5e0262cdc28aa4ae6797627a783b5010440f0",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libpng",
+   "repo": "https://github.com/glennrp/libpng.git",
+   "ref": "0b0876829d77db0827a8cc2c4326f63be22b2aa1",
+   "licences": [
+    "LICENSE.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libxml2",
+   "repo": "https://github.com/GNOME/libxml2.git",
+   "ref": "c79c9612fcc77b06b0d16f35fd363d938bdbbf5e",
+   "licences": [
+    "Copyright.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "openssl",
+   "repo": "https://github.com/openssl/openssl.git",
+   "ref": "openssl-3.6.5",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "xz",
+   "repo": "https://github.com/tukaani-project/xz.git",
+   "ref": "299eb5c3f597f107fd6019bf156885ac8bfaa5ea",
+   "licences": [
+    "COPYING.txt",
+    "COPYING.0BSD.txt",
+    "COPYING.GPLv2.txt",
+    "COPYING.GPLv3.txt",
+    "COPYING.LGPLv2.1.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "brotli",
+   "repo": "https://github.com/google/brotli.git",
+   "ref": "2e2bcf17ae7115d84ef6588d9a3651cc987d73e7",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "freetype",
+   "repo": "https://gitlab.freedesktop.org/freetype/freetype.git",
+   "ref": "4ba7c3d82ab8b3cc80b869337d2c2b1913c5e415",
+   "licences": [
+    "LICENSE.TXT.txt",
+    "docs_FTL.TXT.txt",
+    "docs_GPLv2.TXT.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "fontconfig",
+   "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
+   "ref": "b25ffeabd15b76f86c0c6736f6df2f1b89858010",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "harfbuzz",
+   "repo": "https://github.com/harfbuzz/harfbuzz.git",
+   "ref": "75d8ac5d2313842550174eaab0cbaf653c8f2f77",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "Little-CMS",
+   "repo": "https://github.com/mm2/Little-CMS.git",
+   "ref": "1112313b3784ced9297d8c0ee076aba17499827a",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libffi",
+   "repo": "https://github.com/libffi/libffi.git",
+   "ref": "bc553867367246d140cd156f060bd0409f57f157",
+   "licences": [
+    "LICENSE.txt",
+    "LICENSE-BUILDTOOLS.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libsamplerate",
+   "repo": "https://github.com/libsndfile/libsamplerate.git",
+   "ref": "0844c208f683527c08ea8a80acc13b398aa9c8bf",
+   "licences": [
+    "COPYING.txt",
+    "docs_license.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libudfread",
+   "repo": "https://code.videolan.org/videolan/libudfread.git",
+   "ref": "b0bc6957e7e07d5f35391f210596d9eb71cffdd9",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libunibreak",
+   "repo": "https://github.com/adah1972/libunibreak.git",
+   "ref": "f8172fe771ef620112247cadfb876aecaa4f769e",
+   "licences": [
+    "LICENCE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "vorbis",
+   "repo": "https://github.com/xiph/vorbis.git",
+   "ref": "1b75110b5a2754ba1931d82dd83cb822b266a21d",
+   "licences": [
+    "COPYING.txt",
+    "debian_copyright.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "OpenCL-Headers",
+   "repo": "https://github.com/KhronosGroup/OpenCL-Headers.git",
+   "ref": "82f60316cc142e7b21dc1d8983b26de18858fbd9",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "OpenCL-ICD-Loader",
+   "repo": "https://github.com/KhronosGroup/OpenCL-ICD-Loader.git",
+   "ref": "5192c84f8059e5f703e5452929b613f9487f6e4c",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "pcre2",
+   "repo": "https://github.com/PCRE2Project/pcre2.git",
+   "ref": "be940c4eaec0bc4117e06e8f14e56bf82089be6b",
+   "licences": [
+    "LICENCE.md.txt",
+    "cmake_COPYING-CMAKE-SCRIPTS.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "pixman",
+   "repo": "https://gitlab.freedesktop.org/pixman/pixman.git",
+   "ref": "e7fd44140fe6edef507d54bdbc25c09543ffc936",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "vmaf",
+   "repo": "https://github.com/Netflix/vmaf.git",
+   "ref": "f712fa7564fe49b12991d83920b83573af2ae063",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "xxHash",
+   "repo": "https://github.com/Cyan4973/xxHash.git",
+   "ref": "61fd0fece2ebafc5bd9b573050e0c046c4e48d28",
+   "licences": [
+    "LICENSE.txt",
+    "cli_COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "zstd",
+   "repo": "https://github.com/facebook/zstd.git",
+   "ref": "49cf51799ea051457f57243527aa2058f999f005",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "Vulkan-Headers",
+   "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+   "ref": "v1.4.366",
+   "licences": [
+    "LICENSE.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "Vulkan-Shim-Loader",
+   "repo": "https://github.com/BtbN/Vulkan-Shim-Loader.git",
+   "ref": "65b3936528cd92eb4ea3de485d03f858a3850484",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "shaderc",
+   "repo": "https://github.com/google/shaderc.git",
+   "ref": "2737994b552137a85545f956e303d620e6ff232c",
+   "licences": [
+    "LICENSE.txt",
+    "license-checker.cfg.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "SPIRV-Cross",
+   "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+   "ref": "300681bbcb8365a8d1eacdacdbdd0249bbf1d6b1",
+   "licences": [
+    "LICENSE.txt",
+    "LICENSES_LicenseRef-KhronosFreeUse.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "SPIRV-Headers",
+   "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+   "ref": "fbf86836a9b1966586faf7be7bb8a6440e156d62",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "AMF",
+   "repo": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+   "ref": "57ee0cfb0e1a08d9041f77435653794c1b012be0",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "aom",
+   "repo": "https://aomedia.googlesource.com/aom",
+   "ref": "9ace39e02a34992b83fc7f7f2bfbbd2e79348c74",
+   "licences": [
+    "LICENSE.txt",
+    "PATENTS.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "chromaprint",
+   "repo": "https://github.com/acoustid/chromaprint.git",
+   "ref": "3b38c100022bdfb49be7797c4828a476f1621d55",
+   "licences": [
+    "LICENSE.md.txt"
+   ],
+   "copyleft": [
+    "LGPL"
+   ]
+  },
+  {
+   "name": "dav1d",
+   "repo": "https://code.videolan.org/videolan/dav1d.git",
+   "ref": "b8b2d726b4b78a2fb174cb45baff441b5969672c",
+   "licences": [
+    "COPYING.txt",
+    "doc_PATENTS.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "nv-codec-headers",
+   "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+   "ref": "f2053071ea93137255b6dcf42e9b4c9e0965a44e",
+   "licences": [
+    "LICENSE-from-header.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "nv-codec-headers-ced4f8eb",
+   "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+   "ref": "ced4f8eba3ba5dd431932cba17928f0dffdaeb2b",
+   "licences": [
+    "LICENSE-from-header.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "nv-codec-headers-833faee5",
+   "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+   "ref": "833faee5f7b8d3f56444347c587f4aed11ee213f",
+   "licences": [
+    "LICENSE-from-header.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "game-music-emu",
+   "repo": "https://github.com/libgme/game-music-emu.git",
+   "ref": "f68963b1de0633149b05732113d3c3113c6f63a1",
+   "licences": [
+    "license.gpl2.txt",
+    "license.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "kvazaar",
+   "repo": "https://github.com/ultravideo/kvazaar.git",
+   "ref": "1f11f9ae33ef0cbe48a7d335b7144af1ecfe8092",
+   "licences": [
+    "LICENSE.txt",
+    "LICENSE.EXT.greatest.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "LCEVCdec",
+   "repo": "https://github.com/v-novaltd/LCEVCdec.git",
+   "ref": "741fb7c869cf61012f7dcebfcd9e56981198c78b",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "aribb24",
+   "repo": "https://github.com/nkoriyama/aribb24.git",
+   "ref": "5e9be272f96e00f15a2f3c5f8ba7e124862aec38",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libaribcaption",
+   "repo": "https://github.com/xqq/libaribcaption.git",
+   "ref": "37dde0f32652c32aa98bf92278944d1cfb2e7354",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libass",
+   "repo": "https://github.com/libass/libass.git",
+   "ref": "f61db567e6593df3470e91594bcd4ad2d0473aff",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libbluray",
+   "repo": "https://code.videolan.org/videolan/libbluray.git",
+   "ref": "f33a738fd7bb8b5e1148b0a5424778db7342450b",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libjxl",
+   "repo": "https://github.com/libjxl/libjxl.git",
+   "ref": "e47d2a2b5bb418f2947ce07f36cb048861db3820",
+   "licences": [
+    "LICENSE.txt",
+    "PATENTS.txt",
+    "debian_copyright.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "lame",
+   "repo": "https://svn.code.sf.net/p/lame/svn/trunk/lame",
+   "ref": "7113",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE.txt",
+    "debian_copyright.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "opus",
+   "repo": "https://github.com/xiph/opus.git",
+   "ref": "a8b2545eec71e0f53ecead2d583e7b6baa42684d",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE_PLEASE_READ.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo",
+   "repo": "https://code.videolan.org/videolan/libplacebo.git",
+   "ref": "275f7dea27924cdd34ab2e6c20e448b6bc4fab65",
+   "licences": [
+    "LICENSE.txt",
+    "demos_LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "mbedtls",
+   "repo": "https://github.com/ARMmbed/mbedtls.git",
+   "ref": "v4.2.0",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "librist",
+   "repo": "https://code.videolan.org/rist/librist.git",
+   "ref": "47ad5513d1aa0adb692d78f635512e7fa123f06e",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "glib",
+   "repo": "https://github.com/GNOME/glib.git",
+   "ref": "50b938a3e8f5154a25b5af3dd8b9dd8b2ccba7c3",
+   "licences": [
+    "LICENSES_LicenseRef-old-glib-tests.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "cairo",
+   "repo": "https://gitlab.freedesktop.org/cairo/cairo.git",
+   "ref": "74755964edef651691d5cd36ff140108298e4e6e",
+   "licences": [
+    "COPYING.txt",
+    "COPYING-LGPL-2.1.txt",
+    "COPYING-MPL-1.1.txt",
+    "perf_COPYING.txt",
+    "util_COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL",
+    "MPL"
+   ]
+  },
+  {
+   "name": "pango",
+   "repo": "https://github.com/GNOME/pango.git",
+   "ref": "68e981d243d50e03f3df12fb400f31647ef570d2",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "librsvg",
+   "repo": "https://github.com/GNOME/librsvg.git",
+   "ref": "0c074d0a25adefd65843067306f9bc1fb609f68f",
+   "licences": [
+    "COPYING.LIB.txt",
+    "librsvg-rebind_LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "libssh-mirror",
+   "repo": "https://gitlab.com/libssh/libssh-mirror.git",
+   "ref": "9de02f3d01ba16d06f46c0c4d27aa08d8deeecee",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "theora",
+   "repo": "https://github.com/xiph/theora.git",
+   "ref": "28fd5ec77f0ad0e07a371cef1047828116f6bd8a",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libvpx",
+   "repo": "https://chromium.googlesource.com/webm/libvpx",
+   "ref": "900b2a52b69e9d4ab72eb855c365da1100c50eb1",
+   "licences": [
+    "LICENSE.txt",
+    "PATENTS.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libwebp",
+   "repo": "https://chromium.googlesource.com/webm/libwebp",
+   "ref": "1844042d1ca751e62e61df7617dba19c98588339",
+   "licences": [
+    "COPYING.txt",
+    "PATENTS.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libzmq",
+   "repo": "https://github.com/zeromq/libzmq.git",
+   "ref": "46493370217ac135246617fa2f6ac819d8b61bfc",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "MPL"
+   ]
+  },
+  {
+   "name": "lv2",
+   "repo": "https://github.com/lv2/lv2.git",
+   "ref": "3c57dae600a5ad8d05acd53ee3490f7d91cb7be6",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "serd",
+   "repo": "https://github.com/drobilla/serd.git",
+   "ref": "b621b0bc790d1e8102d3138ead16b974ddda8432",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "zix",
+   "repo": "https://github.com/drobilla/zix.git",
+   "ref": "17d632393f5addb6fa24dda2927b96515407cca7",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "sord",
+   "repo": "https://github.com/drobilla/sord.git",
+   "ref": "4b5232bb91e7f2f1b84df384494d073fabbcd312",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "sratom",
+   "repo": "https://github.com/lv2/sratom.git",
+   "ref": "9e8ee84eed502e6030ce8bb49694fd28542b08fc",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "lilv",
+   "repo": "https://github.com/lv2/lilv.git",
+   "ref": "4b8f30055fa5cb4134a2eb45fc1555bc04289314",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libvpl",
+   "repo": "https://github.com/intel/libvpl.git",
+   "ref": "674d015bcb294bc39fa276e99a652ea045423e82",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "openal-soft",
+   "repo": "https://github.com/kcat/openal-soft.git",
+   "ref": "4a52288b772d1722713675f71bb30f321e78fd80",
+   "licences": [
+    "COPYING.txt",
+    "LICENSE-pffft.txt",
+    "LICENSE.Apache-2.0.txt",
+    "LICENSE.BSD-3-Clause.txt",
+    "fmt-11.2.0_LICENSE.txt",
+    "gsl_LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "openapv",
+   "repo": "https://github.com/AcademySoftwareFoundation/openapv.git",
+   "ref": "b4ff69856b4c3e8849df431ee3db54fd535f9bf3",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "opencore-amr",
+   "repo": "https://git.code.sf.net/p/opencore-amr/code",
+   "ref": "7dba8c32238418ce0b316a852b2224df586ca896",
+   "licences": [
+    "LICENSE.txt",
+    "opencore_NOTICE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "openh264",
+   "repo": "https://github.com/cisco/openh264.git",
+   "ref": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "openjpeg",
+   "repo": "https://github.com/uclouvain/openjpeg.git",
+   "ref": "8314119b067c0fc77834731168daaebd379fdb12",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "openmpt",
+   "repo": "https://github.com/OpenMPT/openmpt.git",
+   "ref": "3ee3c8000b45886703816fd027369ab6ad6fc6cb",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "rav1e",
+   "repo": "https://github.com/xiph/rav1e.git",
+   "ref": "31435de9d76fddd38f6dcc31d4014574cebb2092",
+   "licences": [
+    "LICENSE.txt",
+    "PATENTS.txt",
+    "ivf_LICENSE.txt",
+    "license_template.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "SDL",
+   "repo": "https://github.com/libsdl-org/SDL.git",
+   "ref": "8acf7cfc0f88717e5c036f60f0314bfcafe39189",
+   "licences": [
+    "LICENSE.txt",
+    "visualtest_COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "snappy",
+   "repo": "https://github.com/google/snappy.git",
+   "ref": "946606459314e55d029c85f9a8c46f8809467f0f",
+   "licences": [
+    "COPYING.txt",
+    "COPYING.notestdata.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "soxr",
+   "repo": "https://git.code.sf.net/p/soxr/code",
+   "ref": "945b592b70470e29f917f4de89b4281fbbd540c0",
+   "licences": [
+    "COPYING.LGPL.txt",
+    "LICENCE.txt",
+    "lsr-tests_COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "srt",
+   "repo": "https://github.com/Haivision/srt.git",
+   "ref": "9f2390232a8256ed4c72a5418c2b2777c49ad737",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "MPL"
+   ]
+  },
+  {
+   "name": "SVT-AV1",
+   "repo": "https://gitlab.com/AOMediaCodec/SVT-AV1.git",
+   "ref": "f2c3fb78611d542b12b11c6d10d3744b31b754a0",
+   "licences": [
+    "LICENSE-BSD2.md.txt",
+    "LICENSE.md.txt",
+    "PATENTS.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "twolame",
+   "repo": "https://github.com/njh/twolame.git",
+   "ref": "6fced852d4d5cfad58cf9dbe3ea619b08e87d398",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "uavs3d",
+   "repo": "https://github.com/uavs3/uavs3d.git",
+   "ref": "0e20d2c291853f196c68922a264bcd8471d75b68",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libva",
+   "repo": "https://github.com/intel/libva.git",
+   "ref": "f052e984e0c8bf10784198cc311b23c567b1367f",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "vapoursynth",
+   "repo": "https://github.com/vapoursynth/vapoursynth.git",
+   "ref": "R81",
+   "licences": [
+    "COPYING.LESSER.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "vvenc",
+   "repo": "https://github.com/fraunhoferhhi/vvenc.git",
+   "ref": "0e7508b811bbea3cd510956ddb3193f3a4c93684",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "zimg",
+   "repo": "https://github.com/sekrit-twc/zimg.git",
+   "ref": "67e0603271c080e22c8429856dd4a8a56587e61e",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "zvbi",
+   "repo": "https://github.com/zapping-vbi/zvbi",
+   "ref": "34bb6f660c5c1bacd4a66cc7b22311e4ca3c1ab5",
+   "licences": [
+    "COPYING.md.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "shaderc-glslang",
+   "repo": "https://github.com/KhronosGroup/glslang",
+   "ref": "73b25650df6dc4545966674531e6b7cc8f5d2407",
+   "licences": [
+    "LICENSE.txt",
+    "license-checker.cfg.txt"
+   ],
+   "copyleft": [
+    "GPL"
+   ]
+  },
+  {
+   "name": "shaderc-spirv_tools",
+   "repo": "https://github.com/KhronosGroup/SPIRV-Tools",
+   "ref": "71f287f18ed78d496e724fbfb1c3feae3a2af75a",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "shaderc-spirv_headers",
+   "repo": "https://github.com/KhronosGroup/SPIRV-Headers",
+   "ref": "86f980c731e62ae4eaf383d320449d71687936bf",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libjxl-highway",
+   "repo": "https://github.com/google/highway",
+   "ref": "457c891775a7397bdb0376bb1031e6e027af1c48",
+   "licences": [
+    "LICENSE.txt",
+    "LICENSE-BSD3.txt",
+    "debian_copyright.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-nuklear",
+   "repo": "https://github.com/Immediate-Mode-UI/Nuklear.git",
+   "ref": "242f35efa067a46c595645eeda7b1771ea1f83b1",
+   "licences": [
+    "LICENSE.txt",
+    "src_LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-glad",
+   "repo": "https://github.com/Dav1dde/glad",
+   "ref": "73db193f853e2ee079bf3ca8a64aa2eaf6459043",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-jinja",
+   "repo": "https://github.com/pallets/jinja",
+   "ref": "15206881c006c79667fe5154fe80c01c65410679",
+   "licences": [
+    "LICENSE.txt",
+    "docs_license.rst.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-markupsafe",
+   "repo": "https://github.com/pallets/markupsafe",
+   "ref": "297fc8e356e6836a62087949245d09a28e9f1b13",
+   "licences": [
+    "LICENSE.txt",
+    "docs_license.rst.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-Vulkan-Headers",
+   "repo": "https://github.com/KhronosGroup/Vulkan-Headers",
+   "ref": "74d8a6cb930c68ef617b202c3ff3c59d919e086b",
+   "licences": [
+    "LICENSE.md.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "libplacebo-fast_float",
+   "repo": "https://github.com/fastfloat/fast_float.git",
+   "ref": "97b54ca9e75f5303507699d27c6b4f4efe4641a1",
+   "licences": [
+    "LICENSE-APACHE.txt",
+    "LICENSE-BOOST.txt",
+    "LICENSE-MIT.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "mbedtls-tf-psa-crypto",
+   "repo": "https://github.com/Mbed-TLS/TF-PSA-Crypto.git",
+   "ref": "73c5da561c8e5253db7b1fb440eda86fde8d8024",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "glib-gvdb",
+   "repo": "https://github.com/GNOME/gvdb.git",
+   "ref": "2b42fc75f09dbe1cd1057580b5782b08f2dcb400",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": [
+    "GPL",
+    "LGPL"
+   ]
+  },
+  {
+   "name": "zimg-googletest",
+   "repo": "https://github.com/google/googletest.git",
+   "ref": "6910c9d9165801d8827d628cb72eb7ea9dd538c5",
+   "licences": [
+    "LICENSE.txt"
+   ],
+   "copyleft": []
+  },
+  {
+   "name": "zimg-graphengine",
+   "repo": "https://github.com/sekrit-twc/graphengine.git",
+   "ref": "cb5b2ce13384ec2491f0c37256ea210034799f69",
+   "licences": [
+    "COPYING.txt"
+   ],
+   "copyleft": []
+  }
+ ],
+ "rust_packages": [
+  [
+   "addr2line",
+   "0.24.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "adler2",
+   "2.0.1",
+   "0BSD OR MIT OR Apache-2.0"
+  ],
+  [
+   "aes",
+   "0.9.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "ahash",
+   "0.8.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "aho-corasick",
+   "1.1.3",
+   "Unlicense OR MIT"
+  ],
+  [
+   "aho-corasick",
+   "1.1.5",
+   "Unlicense OR MIT"
+  ],
+  [
+   "aligned",
+   "0.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "aligned-vec",
+   "0.6.4",
+   "MIT"
+  ],
+  [
+   "alloca",
+   "0.4.0",
+   "MIT"
+  ],
+  [
+   "android_system_properties",
+   "0.1.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anes",
+   "0.1.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstream",
+   "0.6.19",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstream",
+   "1.0.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle",
+   "1.0.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle",
+   "1.0.14",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-parse",
+   "0.2.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-parse",
+   "1.0.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-query",
+   "1.1.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-query",
+   "1.1.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-wincon",
+   "3.0.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anstyle-wincon",
+   "3.0.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "anyhow",
+   "1.0.98",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "aom-sys",
+   "0.3.3",
+   "MIT"
+  ],
+  [
+   "approx",
+   "0.5.1",
+   "Apache-2.0"
+  ],
+  [
+   "arbitrary",
+   "1.4.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "arbitrary",
+   "1.5.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "arg_enum_proc_macro",
+   "0.3.4",
+   "MIT"
+  ],
+  [
+   "arrayvec",
+   "0.7.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "as-slice",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "assert_cmd",
+   "2.0.17",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "assert_cmd",
+   "2.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "autocfg",
+   "1.4.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "autocfg",
+   "1.5.1",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "av-data",
+   "0.4.4",
+   "MIT"
+  ],
+  [
+   "av-metrics",
+   "0.9.1",
+   "MIT"
+  ],
+  [
+   "av-scenechange",
+   "0.14.1",
+   "MIT"
+  ],
+  [
+   "av1-grain",
+   "0.2.4",
+   "BSD-2-Clause"
+  ],
+  [
+   "backtrace",
+   "0.3.75",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bindgen",
+   "0.69.5",
+   "BSD-3-Clause"
+  ],
+  [
+   "bit-set",
+   "0.11.1",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "bit-vec",
+   "0.10.1",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "bitflags",
+   "1.3.2",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "bitflags",
+   "2.13.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bitflags",
+   "2.9.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bitreader",
+   "0.3.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bitstream-io",
+   "4.2.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "block",
+   "0.1.6",
+   "MIT"
+  ],
+  [
+   "block-buffer",
+   "0.12.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "block-padding",
+   "0.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "borsh",
+   "1.8.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "borsh-derive",
+   "1.8.1",
+   "Apache-2.0"
+  ],
+  [
+   "bstr",
+   "1.12.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bstr",
+   "1.13.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "built",
+   "0.8.0",
+   "MIT"
+  ],
+  [
+   "bumpalo",
+   "3.18.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "bumpalo",
+   "3.20.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "byte-slice-cast",
+   "1.2.3",
+   "MIT"
+  ],
+  [
+   "bytemuck",
+   "1.23.1",
+   "Zlib OR Apache-2.0 OR MIT"
+  ],
+  [
+   "bytemuck",
+   "1.25.2",
+   "Zlib OR Apache-2.0 OR MIT"
+  ],
+  [
+   "byteorder",
+   "1.5.0",
+   "Unlicense OR MIT"
+  ],
+  [
+   "byteorder-lite",
+   "0.1.0",
+   "Unlicense OR MIT"
+  ],
+  [
+   "bytes",
+   "1.12.1",
+   "MIT"
+  ],
+  [
+   "cairo-rs",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "cairo-sys-rs",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "cast",
+   "0.3.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cbc",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cc",
+   "1.10.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cc",
+   "1.2.26",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cexpr",
+   "0.6.0",
+   "Apache-2.0/MIT"
+  ],
+  [
+   "cfg-expr",
+   "0.15.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cfg-expr",
+   "0.20.10",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cfg-if",
+   "1.0.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cfg-if",
+   "1.0.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cfg_aliases",
+   "0.2.2",
+   "MIT"
+  ],
+  [
+   "chacha20",
+   "0.10.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "chrono",
+   "0.4.45",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "ciborium",
+   "0.2.2",
+   "Apache-2.0"
+  ],
+  [
+   "ciborium-io",
+   "0.2.2",
+   "Apache-2.0"
+  ],
+  [
+   "ciborium-ll",
+   "0.2.2",
+   "Apache-2.0"
+  ],
+  [
+   "cipher",
+   "0.5.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clang-sys",
+   "1.8.1",
+   "Apache-2.0"
+  ],
+  [
+   "clap",
+   "4.5.40",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap",
+   "4.6.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_builder",
+   "4.5.40",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_builder",
+   "4.6.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_complete",
+   "4.5.54",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_complete",
+   "4.6.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_derive",
+   "4.5.40",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_derive",
+   "4.6.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_lex",
+   "0.7.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "clap_lex",
+   "1.1.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "color_quant",
+   "1.1.0",
+   "MIT"
+  ],
+  [
+   "colorchoice",
+   "1.0.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "colorchoice",
+   "1.0.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "console",
+   "0.15.11",
+   "MIT"
+  ],
+  [
+   "const-oid",
+   "0.10.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "core-foundation-sys",
+   "0.8.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "core2",
+   "0.4.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "core_detect",
+   "1.0.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "cpubits",
+   "0.1.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cpufeatures",
+   "0.3.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crc32fast",
+   "1.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crc32fast",
+   "1.5.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "criterion",
+   "0.6.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "criterion",
+   "0.8.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "criterion-plot",
+   "0.5.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "criterion-plot",
+   "0.8.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "crossbeam",
+   "0.8.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-channel",
+   "0.5.15",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-deque",
+   "0.8.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-deque",
+   "0.8.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-epoch",
+   "0.9.18",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-epoch",
+   "0.9.21",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-queue",
+   "0.3.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-utils",
+   "0.8.21",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crossbeam-utils",
+   "0.8.23",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "crunchy",
+   "0.2.3",
+   "MIT"
+  ],
+  [
+   "crunchy",
+   "0.2.4",
+   "MIT"
+  ],
+  [
+   "crypto-common",
+   "0.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "cssparser",
+   "0.37.0",
+   "MPL-2.0"
+  ],
+  [
+   "cssparser-color",
+   "0.5.0",
+   "MPL-2.0"
+  ],
+  [
+   "cssparser-macros",
+   "0.7.1",
+   "MPL-2.0"
+  ],
+  [
+   "data-url",
+   "0.3.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "dav1d",
+   "0.11.1",
+   "MIT"
+  ],
+  [
+   "dav1d-sys",
+   "0.8.3",
+   "MIT"
+  ],
+  [
+   "defmt",
+   "1.2.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "defmt-macros",
+   "1.2.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "defmt-parser",
+   "1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "deranged",
+   "0.5.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "derive_more",
+   "2.1.1",
+   "MIT"
+  ],
+  [
+   "derive_more-impl",
+   "2.1.1",
+   "MIT"
+  ],
+  [
+   "diff",
+   "0.1.13",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "difflib",
+   "0.4.0",
+   "MIT"
+  ],
+  [
+   "digest",
+   "0.11.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "displaydoc",
+   "0.2.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "displaydoc",
+   "0.2.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "dlib",
+   "0.5.3",
+   "MIT"
+  ],
+  [
+   "doc-comment",
+   "0.3.3",
+   "MIT"
+  ],
+  [
+   "dtoa",
+   "1.0.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "dtoa-short",
+   "0.3.5",
+   "MPL-2.0"
+  ],
+  [
+   "ecb",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "either",
+   "1.15.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "either",
+   "1.19.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "encode_unicode",
+   "1.0.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "encoding_rs",
+   "0.8.42",
+   "(Apache-2.0 OR MIT) AND BSD-3-Clause"
+  ],
+  [
+   "env_filter",
+   "2.0.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "env_logger",
+   "0.11.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "equator",
+   "0.4.2",
+   "MIT"
+  ],
+  [
+   "equator-macro",
+   "0.4.2",
+   "MIT"
+  ],
+  [
+   "equivalent",
+   "1.0.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "equivalent",
+   "1.0.3",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "errno",
+   "0.3.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "errno",
+   "0.3.14",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "fallible_collections",
+   "0.4.9",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "fastrand",
+   "2.5.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "fdeflate",
+   "0.3.7",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "fern",
+   "0.7.1",
+   "MIT"
+  ],
+  [
+   "find-msvc-tools",
+   "0.1.15",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "flate2",
+   "1.1.10",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "flate2",
+   "1.1.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "float-cmp",
+   "0.10.0",
+   "MIT"
+  ],
+  [
+   "fnv",
+   "1.0.7",
+   "Apache-2.0 / MIT"
+  ],
+  [
+   "form_urlencoded",
+   "1.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "form_urlencoded",
+   "1.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-channel",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-core",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-executor",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-io",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-macro",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-task",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "futures-util",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "gdk-pixbuf",
+   "0.22.0",
+   "MIT"
+  ],
+  [
+   "gdk-pixbuf-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "getrandom",
+   "0.3.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "getrandom",
+   "0.4.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "gif",
+   "0.14.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "gimli",
+   "0.31.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "gio",
+   "0.22.10",
+   "MIT"
+  ],
+  [
+   "gio-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "gio-unix",
+   "0.22.8",
+   "MIT"
+  ],
+  [
+   "gio-unix-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "gio-win32",
+   "0.22.8",
+   "MIT"
+  ],
+  [
+   "gio-win32-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "git2",
+   "0.20.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "glam",
+   "0.30.10",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "glam",
+   "0.31.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "glam",
+   "0.32.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "glam",
+   "0.33.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "glib",
+   "0.22.10",
+   "MIT"
+  ],
+  [
+   "glib-macros",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "glib-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "glob",
+   "0.3.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "gobject-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "half",
+   "2.6.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "half",
+   "2.7.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "hashbrown",
+   "0.13.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "hashbrown",
+   "0.15.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "hashbrown",
+   "0.17.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "heck",
+   "0.5.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "home",
+   "0.5.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "hybrid-array",
+   "0.4.14",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "hybrid-array",
+   "0.4.15",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "iana-time-zone",
+   "0.1.65",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "iana-time-zone-haiku",
+   "0.1.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "icu_collections",
+   "2.0.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_collections",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_locale_core",
+   "2.0.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_locale_core",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_normalizer",
+   "2.0.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_normalizer",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_normalizer_data",
+   "2.0.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_normalizer_data",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_properties",
+   "2.0.1",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_properties",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_properties_data",
+   "2.0.1",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_properties_data",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_provider",
+   "2.0.0",
+   "Unicode-3.0"
+  ],
+  [
+   "icu_provider",
+   "2.4.0",
+   "Unicode-3.0"
+  ],
+  [
+   "idna",
+   "1.0.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "idna",
+   "1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "idna_adapter",
+   "1.2.1",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "idna_adapter",
+   "1.2.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "image",
+   "0.25.10",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "image",
+   "0.25.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "image-webp",
+   "0.2.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "indexmap",
+   "2.14.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "indexmap",
+   "2.9.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "inout",
+   "0.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "inout",
+   "0.2.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "interpolate_name",
+   "0.2.4",
+   "MIT"
+  ],
+  [
+   "is_terminal_polyfill",
+   "1.70.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "is_terminal_polyfill",
+   "1.70.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itertools",
+   "0.10.5",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "itertools",
+   "0.12.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itertools",
+   "0.13.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itertools",
+   "0.14.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itertools",
+   "0.15.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itoa",
+   "1.0.15",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "itoa",
+   "1.0.18",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "jiff",
+   "0.2.38",
+   "Unlicense OR MIT"
+  ],
+  [
+   "jiff-core",
+   "0.1.1",
+   "Unlicense OR MIT"
+  ],
+  [
+   "jiff-static",
+   "0.2.38",
+   "Unlicense OR MIT"
+  ],
+  [
+   "jiff-tzdb",
+   "0.1.9",
+   "Unlicense OR MIT"
+  ],
+  [
+   "jiff-tzdb-platform",
+   "0.1.3",
+   "Unlicense OR MIT"
+  ],
+  [
+   "jobserver",
+   "0.1.33",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "jobserver",
+   "0.1.35",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "js-sys",
+   "0.3.106",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "js-sys",
+   "0.3.77",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "lab",
+   "0.11.0",
+   "MIT"
+  ],
+  [
+   "language-tags",
+   "0.3.2",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "lazy_static",
+   "1.5.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "lazy_static",
+   "1.5.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "lazycell",
+   "1.3.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "libc",
+   "0.2.172",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "libc",
+   "0.2.191",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "libdav1d-sys",
+   "0.7.1+libdav1d.1.4.3",
+   "BSD-2-Clause"
+  ],
+  [
+   "libfuzzer-sys",
+   "0.4.13",
+   "(MIT OR Apache-2.0) AND NCSA"
+  ],
+  [
+   "libfuzzer-sys",
+   "0.4.9",
+   "(MIT OR Apache-2.0) AND NCSA"
+  ],
+  [
+   "libgit2-sys",
+   "0.18.1+1.9.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "libloading",
+   "0.8.8",
+   "ISC"
+  ],
+  [
+   "libloading",
+   "0.8.9",
+   "ISC"
+  ],
+  [
+   "libz-sys",
+   "1.1.22",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "linux-raw-sys",
+   "0.12.1",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "linux-raw-sys",
+   "0.4.15",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "linux-raw-sys",
+   "0.9.4",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "litemap",
+   "0.8.0",
+   "Unicode-3.0"
+  ],
+  [
+   "litemap",
+   "0.8.3",
+   "Unicode-3.0"
+  ],
+  [
+   "locale_config",
+   "0.3.0",
+   "MIT"
+  ],
+  [
+   "lock_api",
+   "0.4.14",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "log",
+   "0.4.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "lopdf",
+   "0.44.0",
+   "MIT"
+  ],
+  [
+   "malloc_buf",
+   "0.0.6",
+   "MIT"
+  ],
+  [
+   "markup5ever",
+   "0.39.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "matches",
+   "0.1.10",
+   "MIT"
+  ],
+  [
+   "matrixmultiply",
+   "0.3.11",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "maybe-rayon",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "md-5",
+   "0.11.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "memchr",
+   "2.7.5",
+   "Unlicense OR MIT"
+  ],
+  [
+   "memchr",
+   "2.8.3",
+   "Unlicense OR MIT"
+  ],
+  [
+   "minimal-lexical",
+   "0.2.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "miniz_oxide",
+   "0.8.9",
+   "MIT OR Zlib OR Apache-2.0"
+  ],
+  [
+   "miniz_oxide",
+   "0.9.1",
+   "MIT OR Zlib OR Apache-2.0"
+  ],
+  [
+   "moxcms",
+   "0.8.1",
+   "BSD-3-Clause OR Apache-2.0"
+  ],
+  [
+   "mp4parse",
+   "0.17.0",
+   "MPL-2.0"
+  ],
+  [
+   "multiversion_no_op",
+   "1.0.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "mutants",
+   "0.0.4",
+   "MIT"
+  ],
+  [
+   "nalgebra",
+   "0.35.0",
+   "Apache-2.0"
+  ],
+  [
+   "nalgebra-macros",
+   "0.3.0",
+   "Apache-2.0"
+  ],
+  [
+   "nasm-rs",
+   "0.3.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "new_debug_unreachable",
+   "1.0.6",
+   "MIT"
+  ],
+  [
+   "nom",
+   "7.1.3",
+   "MIT"
+  ],
+  [
+   "nom",
+   "8.0.0",
+   "MIT"
+  ],
+  [
+   "noop_proc_macro",
+   "0.3.0",
+   "MIT"
+  ],
+  [
+   "normalize-line-endings",
+   "0.3.0",
+   "Apache-2.0"
+  ],
+  [
+   "nu-ansi-term",
+   "0.46.0",
+   "MIT"
+  ],
+  [
+   "num-bigint",
+   "0.4.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-bigint",
+   "0.4.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-complex",
+   "0.4.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-conv",
+   "0.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-derive",
+   "0.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-integer",
+   "0.1.46",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-integer",
+   "0.1.47",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-rational",
+   "0.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "num-traits",
+   "0.2.19",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "objc",
+   "0.2.7",
+   "MIT"
+  ],
+  [
+   "objc-foundation",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "objc_id",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "object",
+   "0.36.7",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "once_cell",
+   "1.21.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "once_cell",
+   "1.21.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "once_cell_polyfill",
+   "1.70.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "once_cell_polyfill",
+   "1.70.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "oorandom",
+   "11.1.5",
+   "MIT"
+  ],
+  [
+   "overload",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "page_size",
+   "0.6.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "pango",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "pango-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "pangocairo",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "pangocairo-sys",
+   "0.22.9",
+   "MIT"
+  ],
+  [
+   "parking_lot",
+   "0.12.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "parking_lot_core",
+   "0.9.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "pastey",
+   "0.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "percent-encoding",
+   "2.3.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "percent-encoding",
+   "2.3.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "phf",
+   "0.13.1",
+   "MIT"
+  ],
+  [
+   "phf_codegen",
+   "0.13.1",
+   "MIT"
+  ],
+  [
+   "phf_generator",
+   "0.13.1",
+   "MIT"
+  ],
+  [
+   "phf_macros",
+   "0.13.1",
+   "MIT"
+  ],
+  [
+   "phf_shared",
+   "0.13.1",
+   "MIT"
+  ],
+  [
+   "phf_shared",
+   "0.14.0",
+   "MIT"
+  ],
+  [
+   "pin-project-lite",
+   "0.2.16",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "pin-project-lite",
+   "0.2.17",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "pkg-config",
+   "0.3.32",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "pkg-config",
+   "0.3.34",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "plotters",
+   "0.3.7",
+   "MIT"
+  ],
+  [
+   "plotters-backend",
+   "0.3.7",
+   "MIT"
+  ],
+  [
+   "plotters-svg",
+   "0.3.7",
+   "MIT"
+  ],
+  [
+   "png",
+   "0.17.16",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "png",
+   "0.18.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "portable-atomic",
+   "1.15.0",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "portable-atomic-util",
+   "0.2.8",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "potential_utf",
+   "0.1.2",
+   "Unicode-3.0"
+  ],
+  [
+   "potential_utf",
+   "0.1.6",
+   "Unicode-3.0"
+  ],
+  [
+   "powerfmt",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "precomputed-hash",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "predicates",
+   "3.1.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "predicates",
+   "3.1.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "predicates-core",
+   "1.0.10",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "predicates-core",
+   "1.0.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "predicates-tree",
+   "1.0.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "predicates-tree",
+   "1.0.13",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "pretty_assertions",
+   "1.4.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "prettyplease",
+   "0.2.33",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "proc-macro-crate",
+   "3.5.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "proc-macro2",
+   "1.0.107",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "proc-macro2",
+   "1.0.95",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "profiling",
+   "1.0.16",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "profiling-procmacros",
+   "1.0.16",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "proptest",
+   "1.12.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "pxfm",
+   "0.1.30",
+   "BSD-3-Clause OR Apache-2.0"
+  ],
+  [
+   "quick-error",
+   "1.2.3",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "quick-error",
+   "2.0.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "quickcheck",
+   "1.1.0",
+   "Unlicense OR MIT"
+  ],
+  [
+   "quote",
+   "1.0.40",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "quote",
+   "1.0.47",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "r-efi",
+   "5.2.0",
+   "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+  ],
+  [
+   "r-efi",
+   "6.0.0",
+   "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+  ],
+  [
+   "rand",
+   "0.10.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rand",
+   "0.10.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rand_core",
+   "0.10.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rand_xorshift",
+   "0.5.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rangemap",
+   "1.8.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "rawpointer",
+   "0.2.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "rayon",
+   "1.10.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rayon",
+   "1.12.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rayon-core",
+   "1.12.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rayon-core",
+   "1.13.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rctree",
+   "0.6.0",
+   "MIT"
+  ],
+  [
+   "redox_syscall",
+   "0.5.18",
+   "MIT"
+  ],
+  [
+   "regex",
+   "1.13.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "regex-automata",
+   "0.4.18",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "regex-syntax",
+   "0.8.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rgb",
+   "0.8.53",
+   "MIT"
+  ],
+  [
+   "rustc-demangle",
+   "0.1.25",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "rustc-hash",
+   "1.1.0",
+   "Apache-2.0/MIT"
+  ],
+  [
+   "rustc-hash",
+   "2.1.3",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "rustc_version",
+   "0.4.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rustix",
+   "0.38.44",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "rustix",
+   "1.0.7",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "rustix",
+   "1.1.5",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "rustversion",
+   "1.0.21",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rustversion",
+   "1.0.23",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "rusty-fork",
+   "0.3.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "ryu",
+   "1.0.20",
+   "Apache-2.0 OR BSL-1.0"
+  ],
+  [
+   "safe_arch",
+   "1.2.0",
+   "Zlib OR Apache-2.0 OR MIT"
+  ],
+  [
+   "same-file",
+   "1.0.6",
+   "Unlicense/MIT"
+  ],
+  [
+   "scan_fmt",
+   "0.2.6",
+   "MIT"
+  ],
+  [
+   "scopeguard",
+   "1.2.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "selectors",
+   "0.40.0",
+   "MPL-2.0"
+  ],
+  [
+   "semver",
+   "1.0.26",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "semver",
+   "1.0.28",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde",
+   "1.0.219",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde",
+   "1.0.229",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde-big-array",
+   "0.5.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_core",
+   "1.0.229",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_derive",
+   "1.0.219",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_derive",
+   "1.0.229",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_json",
+   "1.0.140",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_json",
+   "1.0.154",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_spanned",
+   "0.6.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "serde_spanned",
+   "1.1.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "servo_arc",
+   "0.4.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "sha2",
+   "0.11.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "sharded-slab",
+   "0.1.7",
+   "MIT"
+  ],
+  [
+   "shell-words",
+   "1.1.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "shlex",
+   "1.3.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "shlex",
+   "2.0.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "signal-hook",
+   "0.3.18",
+   "Apache-2.0/MIT"
+  ],
+  [
+   "signal-hook-registry",
+   "1.4.5",
+   "Apache-2.0/MIT"
+  ],
+  [
+   "simba",
+   "0.10.2",
+   "Apache-2.0"
+  ],
+  [
+   "simd-adler32",
+   "0.3.10",
+   "MIT"
+  ],
+  [
+   "simd-adler32",
+   "0.3.7",
+   "MIT"
+  ],
+  [
+   "simd_helpers",
+   "0.1.0",
+   "MIT"
+  ],
+  [
+   "simdutf8",
+   "0.1.5",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "siphasher",
+   "1.0.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "slab",
+   "0.4.12",
+   "MIT"
+  ],
+  [
+   "smallvec",
+   "1.15.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "smallvec",
+   "1.16.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "stable_deref_trait",
+   "1.2.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "stable_deref_trait",
+   "1.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "static_assertions",
+   "1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "string_cache",
+   "0.10.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "string_cache",
+   "0.9.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "string_cache_codegen",
+   "0.6.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "stringprep",
+   "0.1.5",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "strsim",
+   "0.11.1",
+   "MIT"
+  ],
+  [
+   "syn",
+   "2.0.102",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "syn",
+   "2.0.119",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "syn",
+   "3.0.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "synstructure",
+   "0.13.2",
+   "MIT"
+  ],
+  [
+   "synstructure",
+   "0.14.0",
+   "MIT"
+  ],
+  [
+   "system-deps",
+   "6.2.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "system-deps",
+   "7.0.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "system-deps",
+   "9.0.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "target-lexicon",
+   "0.12.16",
+   "Apache-2.0 WITH LLVM-exception"
+  ],
+  [
+   "target-lexicon",
+   "0.13.5",
+   "Apache-2.0 WITH LLVM-exception"
+  ],
+  [
+   "tempfile",
+   "3.27.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "tendril",
+   "0.5.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "terminal_size",
+   "0.4.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "termtree",
+   "0.5.1",
+   "MIT"
+  ],
+  [
+   "thiserror",
+   "1.0.69",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thiserror",
+   "2.0.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thiserror",
+   "2.0.21",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thiserror-impl",
+   "1.0.69",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thiserror-impl",
+   "2.0.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thiserror-impl",
+   "2.0.21",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "thread_local",
+   "1.1.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "time",
+   "0.3.55",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "time-core",
+   "0.1.9",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "time-macros",
+   "0.2.32",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "tinystr",
+   "0.8.1",
+   "Unicode-3.0"
+  ],
+  [
+   "tinystr",
+   "0.8.5",
+   "Unicode-3.0"
+  ],
+  [
+   "tinytemplate",
+   "1.2.1",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "tinyvec",
+   "1.13.3",
+   "Zlib OR Apache-2.0 OR MIT"
+  ],
+  [
+   "toml",
+   "0.8.23",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml",
+   "1.1.8+spec-1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_datetime",
+   "0.6.11",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_datetime",
+   "1.1.2+spec-1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_edit",
+   "0.22.27",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_edit",
+   "0.25.17+spec-1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_parser",
+   "1.1.5+spec-1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_write",
+   "0.1.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "toml_writer",
+   "1.1.3+spec-1.1.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "tracing",
+   "0.1.41",
+   "MIT"
+  ],
+  [
+   "tracing-attributes",
+   "0.1.29",
+   "MIT"
+  ],
+  [
+   "tracing-chrome",
+   "0.7.2",
+   "MIT"
+  ],
+  [
+   "tracing-core",
+   "0.1.34",
+   "MIT"
+  ],
+  [
+   "tracing-log",
+   "0.2.0",
+   "MIT"
+  ],
+  [
+   "tracing-subscriber",
+   "0.3.19",
+   "MIT"
+  ],
+  [
+   "typenum",
+   "1.20.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "unarray",
+   "0.1.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "unicode-bidi",
+   "0.3.18",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "unicode-ident",
+   "1.0.18",
+   "(MIT OR Apache-2.0) AND Unicode-3.0"
+  ],
+  [
+   "unicode-ident",
+   "1.0.27",
+   "(MIT OR Apache-2.0) AND Unicode-3.0"
+  ],
+  [
+   "unicode-normalization",
+   "0.1.26",
+   "(MIT OR Apache-2.0) AND Unicode-3.0"
+  ],
+  [
+   "unicode-properties",
+   "0.1.4",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "unicode-width",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "url",
+   "2.5.4",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "url",
+   "2.5.8",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "utf8_iter",
+   "1.0.4",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "utf8parse",
+   "0.2.2",
+   "Apache-2.0 OR MIT"
+  ],
+  [
+   "v_frame",
+   "0.3.9",
+   "BSD-2-Clause"
+  ],
+  [
+   "valuable",
+   "0.1.1",
+   "MIT"
+  ],
+  [
+   "vcpkg",
+   "0.2.15",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "version-compare",
+   "0.2.0",
+   "MIT"
+  ],
+  [
+   "version-compare",
+   "0.2.1",
+   "MIT"
+  ],
+  [
+   "version_check",
+   "0.9.5",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "wait-timeout",
+   "0.2.1",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "walkdir",
+   "2.5.0",
+   "Unlicense/MIT"
+  ],
+  [
+   "wasi",
+   "0.14.2+wasi-0.2.4",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "wasm-bindgen",
+   "0.2.100",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen",
+   "0.2.129",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-backend",
+   "0.2.100",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-macro",
+   "0.2.100",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-macro",
+   "0.2.129",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-macro-support",
+   "0.2.100",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-macro-support",
+   "0.2.129",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-shared",
+   "0.2.100",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "wasm-bindgen-shared",
+   "0.2.129",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "web-sys",
+   "0.3.106",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "web-sys",
+   "0.3.77",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "web_atoms",
+   "0.2.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "weezl",
+   "0.1.12",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "weezl",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "which",
+   "4.4.2",
+   "MIT"
+  ],
+  [
+   "wide",
+   "1.7.1",
+   "Zlib OR Apache-2.0 OR MIT"
+  ],
+  [
+   "winapi",
+   "0.3.9",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "winapi-i686-pc-windows-gnu",
+   "0.4.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "winapi-util",
+   "0.1.11",
+   "Unlicense OR MIT"
+  ],
+  [
+   "winapi-util",
+   "0.1.9",
+   "Unlicense OR MIT"
+  ],
+  [
+   "winapi-x86_64-pc-windows-gnu",
+   "0.4.0",
+   "MIT/Apache-2.0"
+  ],
+  [
+   "windows-core",
+   "0.62.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-implement",
+   "0.60.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-interface",
+   "0.59.3",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-link",
+   "0.2.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-result",
+   "0.4.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-strings",
+   "0.5.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-sys",
+   "0.59.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-sys",
+   "0.61.2",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-targets",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows-targets",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_aarch64_gnullvm",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_aarch64_gnullvm",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_aarch64_msvc",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_aarch64_msvc",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_gnu",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_gnu",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_gnullvm",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_gnullvm",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_msvc",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_i686_msvc",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_gnu",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_gnu",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_gnullvm",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_gnullvm",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_msvc",
+   "0.52.6",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "windows_x86_64_msvc",
+   "0.53.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "winnow",
+   "0.7.11",
+   "MIT"
+  ],
+  [
+   "winnow",
+   "1.0.4",
+   "MIT"
+  ],
+  [
+   "wit-bindgen-rt",
+   "0.39.0",
+   "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+  ],
+  [
+   "writeable",
+   "0.6.1",
+   "Unicode-3.0"
+  ],
+  [
+   "writeable",
+   "0.6.4",
+   "Unicode-3.0"
+  ],
+  [
+   "xml5ever",
+   "0.39.0",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "y4m",
+   "0.8.0",
+   "MIT"
+  ],
+  [
+   "yansi",
+   "1.0.1",
+   "MIT OR Apache-2.0"
+  ],
+  [
+   "yeslogic-fontconfig-sys",
+   "6.0.1",
+   "MIT"
+  ],
+  [
+   "yoke",
+   "0.8.0",
+   "Unicode-3.0"
+  ],
+  [
+   "yoke",
+   "0.8.4",
+   "Unicode-3.0"
+  ],
+  [
+   "yoke-derive",
+   "0.8.0",
+   "Unicode-3.0"
+  ],
+  [
+   "yoke-derive",
+   "0.8.4",
+   "Unicode-3.0"
+  ],
+  [
+   "zerocopy",
+   "0.8.63",
+   "BSD-2-Clause OR Apache-2.0 OR MIT"
+  ],
+  [
+   "zerocopy-derive",
+   "0.8.63",
+   "BSD-2-Clause OR Apache-2.0 OR MIT"
+  ],
+  [
+   "zerofrom",
+   "0.1.6",
+   "Unicode-3.0"
+  ],
+  [
+   "zerofrom",
+   "0.1.8",
+   "Unicode-3.0"
+  ],
+  [
+   "zerofrom-derive",
+   "0.1.6",
+   "Unicode-3.0"
+  ],
+  [
+   "zerofrom-derive",
+   "0.1.8",
+   "Unicode-3.0"
+  ],
+  [
+   "zerotrie",
+   "0.2.2",
+   "Unicode-3.0"
+  ],
+  [
+   "zerotrie",
+   "0.2.5",
+   "Unicode-3.0"
+  ],
+  [
+   "zerovec",
+   "0.11.2",
+   "Unicode-3.0"
+  ],
+  [
+   "zerovec",
+   "0.11.9",
+   "Unicode-3.0"
+  ],
+  [
+   "zerovec-derive",
+   "0.11.1",
+   "Unicode-3.0"
+  ],
+  [
+   "zerovec-derive",
+   "0.11.7",
+   "Unicode-3.0"
+  ],
+  [
+   "zlib-rs",
+   "0.6.8",
+   "Zlib"
+  ],
+  [
+   "zmij",
+   "1.0.23",
+   "MIT"
+  ],
+  [
+   "zune-core",
+   "0.5.3",
+   "MIT OR Apache-2.0 OR Zlib"
+  ],
+  [
+   "zune-jpeg",
+   "0.5.15",
+   "MIT OR Apache-2.0 OR Zlib"
+  ]
+ ]
+}
